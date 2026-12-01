@@ -107,7 +107,7 @@ let browser;
   assert.equal(requests.filter(x => x.url.includes('/word-api/')).length, 0);
   check('ZIP and image conversion made no backend requests');
   await page.locator('#wordTab').click();
-  await page.waitForFunction(() => document.querySelector('#wordServiceLabel').textContent.includes('已就绪'));
+  await page.waitForFunction(() => document.querySelector('#wordNotice').hidden && !document.querySelector('#retryService').disabled);
   await upload('中文文档.docx');
   assert.equal(await generate('Word文档.pdf'), '中文文档.pdf');
   assert(!await page.locator('#downloadBtn').getAttribute('href').then(x => x.includes('token')));

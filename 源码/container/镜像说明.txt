@@ -1,18 +1,20 @@
-PDF 文件工坊 K8S 镜像 v1.2.1
+PDF 文件工坊 K8S 镜像 v1.3.0
 
-新增 RAR（RAR4/RAR5）、7Z 图片导入；保留 ZIP、多图排序及 DOC/DOCX 转 PDF。
+新增多个 PDF 合并：拖动、上下移动、填写文件序号、按数字名称排序；保留原文档内部页序、页面尺寸、旋转及文字。
+保留 ZIP、RAR（RAR4/RAR5）、7Z 图片导入、多图排序及 DOC/DOCX 转 PDF。
+移除 Word 正常就绪提示；镜像名按“word-pdf-时间-实际架构别名-版本号”命名，默认标签为 latest。
 移除页面部署标签、英文标语、装饰编号和底部处理说明。
-镜像内置网页、Go 程序、LibreOffice、中文字体、7-Zip 26.06 和运行库。
+镜像内置网页、Go 程序、LibreOffice、中文字体、7-Zip 26.06、pdf-lib 1.17.1 和运行库。
 部署和运行时无需联网安装依赖，不需要宿主机 Nginx。
 
-本批镜像时间：20261116220524（北京时间，14 位年月日时分秒）。
+本批镜像时间：20261201084844（北京时间，14 位年月日时分秒）。
 按实际运行 Pod 的服务器 CPU 选择，不按访问网页的电脑系统选择：
-- x86_64 / Intel / AMD：word-pdf-20261116220524-amd64.tar.gz
-  docker load -i word-pdf-20261116220524-amd64.tar.gz
-  预期输出：Loaded image: word-pdf-20261116220524-amd64:1.2.1
-- aarch64 / 鲲鹏 / 飞腾：word-pdf-20261116220524-arm64.tar.gz
-  docker load -i word-pdf-20261116220524-arm64.tar.gz
-  预期输出：Loaded image: word-pdf-20261116220524-arm64:1.2.1
+- x86_64 / Intel / AMD：word-pdf-20261201084844-amd-1.3.0.tar.gz
+  docker load -i word-pdf-20261201084844-amd-1.3.0.tar.gz
+  预期输出：Loaded image: word-pdf-20261201084844-amd-1.3.0:latest
+- aarch64 / 鲲鹏 / 飞腾：word-pdf-20261201084844-arm64-1.3.0.tar.gz
+  docker load -i word-pdf-20261201084844-arm64-1.3.0.tar.gz
+  预期输出：Loaded image: word-pdf-20261201084844-arm64-1.3.0:latest
 两份镜像功能相同，内部程序和解压引擎均匹配各自 CPU 架构。
 本批不含龙芯容器镜像，不能把 amd64 或 arm64 镜像部署到 LoongArch 节点。
 同名 .sha256 文件用于校验。
@@ -31,12 +33,14 @@ Win7、Win10、信创电脑使用兼容的 Chrome、Edge 或 Firefox 访问相�
 SLB/K8S 负责流量分发，程序不做轮询。
 Word PDF 在同一次 POST 响应中直接返回浏览器，不产生后续 Pod 下载地址。
 RAR/7Z 在单次请求内解压并返回图片，接下来在浏览器中排序和生成 PDF。
-ZIP 和直接选择的图片继续在浏览器处理。
+PDF 合并、ZIP 和直接选择的图片在浏览器处理，不上传 PDF 合并文件。
 每个请求完成、失败或取消后清理临时文件；不保留上传文件、PDF、转换历史。
 已返回浏览器的结果不依赖原 Pod；强制终止正在执行的请求时仍需重试。
 每个 Pod 同时执行一个 Word/压缩包任务，繁忙时提示稍后重试。
 
 文件限制
+PDF 合并：最多 200 个文件、总计 200 MB、总计 1000 页，单个最大 50 MB；支持取消。
+不支持加密 PDF；含可填写表单、数字签名的文件请先打印为普通 PDF；不保留原书签、附件。
 压缩包不超过 200 MB，解压后最多 200 张、总计 200 MB，单张不超过 50 MB。
 支持单个未加密压缩包、子文件夹和自然数字排序（1、2、3、10）。
 暂不支持密码保护和分卷压缩包，请先合并或移除密码。
@@ -53,7 +57,6 @@ SIGTERM 后停止就绪，留 5 秒传播窗口，最多等待在途请求 360 �
 
 源码与其他交付
 代码仓库：https://github.com/weiliang-muxue/pdf-converter
-EXE 和 Nginx 既有离线包保留在 v1.1.2 Release，本次 v1.2.1 更新容器镜像。
+EXE 和 Nginx 既有离线包保留在 v1.1.2 Release，本次 v1.3.0 更新容器镜像。
 新版网页源码 RAR/7Z 入口需要配套新版解压接口，不能仅替换旧 Nginx 包的 HTML。
-最终验收已通过：两种架构各 100 次压缩包请求、上传中断清理、DOC/DOCX、禁网和零外部挂载；完整 Chrome 网页及 PDF 内容校验通过。
-验收记录：https://github.com/weiliang-muxue/pdf-converter/actions/runs/43884453185
+本次 v1.3.0 正在进行双架构原生容器及完整浏览器验收；通过后发布为正式版。

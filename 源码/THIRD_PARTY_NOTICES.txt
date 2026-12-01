@@ -42,3 +42,8 @@ https://snapshot.debian.org/ 查找。未修改包内二进制；只组合运行
 许可：GNU LGPL 与 unRAR restriction 等，完整条款见 third_party/7zip/License.txt。
 对应完整官方源码随仓库和镜像提供：third_party/7zip/7z2606-src.tar.xz。
 二进制 SHA256 固定在 third_party/7zip/manifest.json，构建前校验。
+
+pdf-lib 1.17.1 (MIT), https://github.com/Hopding/pdf-lib
+Pinned npm package SHA512 integrity verified before vendoring.
+Local bundle SHA256: 0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f
+License: html/网站文件/assets/PDF-LIB-LICENSE.txt; also included in the image.

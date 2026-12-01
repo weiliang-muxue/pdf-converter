@@ -60,7 +60,8 @@ def build(arch, reuse_runtime=None):
         prior = json.loads(reuse_runtime.with_name('build-result.json').read_text(encoding='utf-8'))
         assert prior['architecture'] == arch
         assert 'sha256:' + sha(reuse_runtime) == prior['diff_ids'][0]
-        shutil.copyfile(reuse_runtime, base)
+        if reuse_runtime.resolve() != base.resolve():
+            shutil.copyfile(reuse_runtime, base)
     else:
         original = root / 'original-runtime.tar'
         with gzip.open(runtime, 'rb') as src, original.open('wb') as dst:
@@ -109,6 +110,7 @@ def build(arch, reuse_runtime=None):
         add_path(tar, 'opt/pdf-tool/licenses/GO_LICENSE.txt', PROJECT/'源码/third_party/GO_LICENSE.txt')
         add_path(tar, 'opt/pdf-tool/licenses/x-image-LICENSE.txt', PROJECT/'源码/vendor/golang.org/x/image/LICENSE')
         add_path(tar, 'opt/pdf-tool/licenses/JSZIP-LICENSE.txt', PROJECT/'html/网站文件/assets/JSZIP-LICENSE.txt')
+        add_path(tar, 'opt/pdf-tool/licenses/PDF-LIB-LICENSE.txt', PROJECT/'html/网站文件/assets/PDF-LIB-LICENSE.txt')
         add_path(tar, 'opt/pdf-tool/runtime-manifest.json', manifest_file)
         add_bytes(tar, 'opt/pdf-tool/IMAGE-INFO.txt', (
             'PDF converter '+VERSION+'\nLinux '+arch+
@@ -134,7 +136,7 @@ def build(arch, reuse_runtime=None):
                 'org.opencontainers.image.created': CREATED,
                 'com.pdf-tool.build-time': BUILD_TIME,
                 'org.opencontainers.image.source': 'https://github.com/weiliang-muxue/pdf-converter',
-                'org.opencontainers.image.description': 'Offline stateless ZIP, RAR, 7Z, images and Word to PDF. No Nginx dependency.',
+                'org.opencontainers.image.description': 'Offline PDF merge, ZIP, RAR, 7Z, images and Word to PDF. No Nginx dependency.',
             },
         },
         'rootfs': {'type': 'layers', 'diff_ids': ['sha256:'+base_sha, 'sha256:'+app_sha]},
@@ -145,8 +147,8 @@ def build(arch, reuse_runtime=None):
     }
     config_bytes = json_bytes(config)
     config_sha = hashlib.sha256(config_bytes).hexdigest()
-    image_name = 'word-pdf-'+BUILD_TIME+'-'+arch
-    image_tag = image_name+':'+VERSION
+    image_name = 'word-pdf-'+BUILD_TIME+'-'+('amd' if arch == 'amd64' else arch)+'-'+VERSION
+    image_tag = image_name+':latest'
     docker_manifest = [{
         'Config': config_sha+'.json', 'RepoTags': [image_tag],
         'Layers': [base_sha+'/layer.tar', app_sha+'/layer.tar'],

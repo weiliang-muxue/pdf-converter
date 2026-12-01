@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var core = window.PDFWeb, mode = 'zip', groups = { zip: [], images: [], word: [] }, names = { zip: '图片合并', images: '图片合并', word: '' };
+  var core = window.PDFWeb, mode = 'zip', groups = { zip: [], images: [], word: [], pdf: [] }, names = { zip: '图片合并', images: '图片合并', word: '', pdf: 'PDF合并' };
   var zipLabel = '', busy = false, signal = { cancelled: false }, xhr = null, resultURL = null, wordReady = false, directDownload = false, serviceChecking = false, dragIndex = -1;
   function el(id) { return document.getElementById(id); }
   function text(id, value) { el(id).textContent = value; }
@@ -43,20 +43,21 @@
     if (location.protocol === 'file:') { serviceChecking = false; text('wordServiceLabel', '当前为本地 HTML 文件'); text('wordServiceHint', '图片功能可以直接使用；Word 请通过部署好的内网网页访问。'); update(); return; }
     api('GET', 'status', null, function (error, data) {
       serviceChecking = false; wordReady = !error && !!data.wordReady; directDownload = !error && !!data.directDownload;
-      text('wordServiceLabel', wordReady ? 'Word 转换服务已就绪' : 'Word 转换服务尚未就绪');
-      text('wordServiceHint', wordReady ? '请选择一个文档，点击生成 PDF。' : '转换暂不可用，请稍后重新检查。');
+      text('wordServiceLabel', wordReady ? '' : 'Word 转换服务尚未就绪');
+      text('wordServiceHint', wordReady ? '' : '转换暂不可用，请稍后重新检查。');
       el('wordNotice').className = 'notice' + (wordReady ? ' ready' : ''); update();
     });
   }
   function update() {
     var list = groups[mode], isWord = mode === 'word';
-    text('count', String(list.length)); show('empty', !list.length); show('settings', !isWord); show('wordNotice', isWord);
+    text('count', String(list.length)); show('empty', !list.length); show('settings', !isWord); show('wordNotice', isWord && !wordReady && !serviceChecking);
+    Array.prototype.forEach.call(document.querySelectorAll('.image-setting'), function (field) { field.hidden = mode === 'pdf'; });
     show('archiveInfo', mode === 'zip' && !!zipLabel); text('archiveInfo', zipLabel);
     el('clearBtn').disabled = busy || !list.length; el('sortBtn').disabled = busy || list.length < 2; show('sortBtn', !isWord);
     el('chooseBtn').disabled = busy; el('convertBtn').disabled = busy || !list.length || (isWord && !wordReady);
-    ['zipTab','imagesTab','wordTab','paper','margin','outputName'].forEach(function (id) { el(id).disabled = busy; });
+    ['zipTab','imagesTab','wordTab','pdfTab','paper','margin','outputName'].forEach(function (id) { el(id).disabled = busy; });
     el('orientation').disabled = busy || el('paper').value === 'original'; el('retryService').disabled = busy || serviceChecking;
-    text('summary', list.length ? (isWord ? '已选择 1 个 Word 文档' : '已排列 ' + list.length + ' 页') + ' · ' + sizeText(total(list)) : '等待添加文件');
+    text('summary', list.length ? (isWord ? '已选择 1 个 Word 文档' : mode === 'pdf' ? list.length + ' 个 PDF · 共 ' + list.reduce(function (n, item) { return n + item.pages; }, 0) + ' 页' : '已排列 ' + list.length + ' 页') + ' · ' + sizeText(total(list)) : '等待添加文件');
     text('summaryHint', isWord ? '确认文档后生成 PDF' : '按列表顺序生成 PDF');
     document.body.className = busy ? 'busy' : '';
   }
@@ -73,17 +74,17 @@
         var grip = document.createElement('span'); grip.className = 'grip'; grip.textContent = '⠿'; grip.setAttribute('aria-hidden', 'true'); row.appendChild(grip);
         var position = document.createElement('div'); position.className = 'page-index';
         var input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.max = String(groups[mode].length); input.value = String(index + 1); input.disabled = busy;
-        input.setAttribute('aria-label', '将 ' + item.name + ' 移到页码');
+        input.setAttribute('aria-label', '将 ' + item.name + (mode === 'pdf' ? ' 移到文件序号' : ' 移到页码'));
         input.onchange = function () { var page = Math.floor(Number(input.value)); if (page >= 1 && page <= groups[mode].length) moveItem(index, page - 1); else input.value = String(index + 1); };
-        var caption = document.createElement('small'); caption.textContent = '页'; position.appendChild(input); position.appendChild(caption); row.appendChild(position);
+        var caption = document.createElement('small'); caption.textContent = mode === 'pdf' ? '序号' : '页'; position.appendChild(input); position.appendChild(caption); row.appendChild(position);
       }
       var preview;
-      if (mode !== 'word') { if (!item.preview) item.preview = URL.createObjectURL(item.file); preview = document.createElement('img'); preview.src = item.preview; preview.alt = ''; preview.className = 'thumb'; preview.loading = 'lazy'; preview.draggable = false;
+      if (mode !== 'word' && mode !== 'pdf') { if (!item.preview) item.preview = URL.createObjectURL(item.file); preview = document.createElement('img'); preview.src = item.preview; preview.alt = ''; preview.className = 'thumb'; preview.loading = 'lazy'; preview.draggable = false;
         preview.onerror = function () { var fallback = document.createElement('span'); fallback.className = 'thumb doc-thumb'; fallback.textContent = '图片'; if (preview.parentNode) preview.parentNode.replaceChild(fallback, preview); };
-      } else { preview = document.createElement('span'); preview.className = 'thumb doc-thumb'; preview.textContent = 'W'; }
+      } else { preview = document.createElement('span'); preview.className = 'thumb doc-thumb'; preview.textContent = mode === 'pdf' ? 'PDF' : 'W'; }
       row.appendChild(preview);
       var details = document.createElement('div'); details.className = 'file-details'; var name = document.createElement('span'); name.className = 'file-name'; name.textContent = item.name; name.title = item.name;
-      var size = document.createElement('span'); size.className = 'file-size'; size.textContent = sizeText(item.file.size); details.appendChild(name); details.appendChild(size); row.appendChild(details);
+      var size = document.createElement('span'); size.className = 'file-size'; size.textContent = sizeText(item.file.size) + (mode === 'pdf' ? ' · ' + item.pages + ' 页' : ''); details.appendChild(name); details.appendChild(size); row.appendChild(details);
       var actions = document.createElement('div'); actions.className = 'row-actions';
       function button(label, title, disabled, action, className) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.setAttribute('aria-label', title + '：' + item.name); b.disabled = busy || disabled; b.onclick = action; b.className = className || ''; actions.appendChild(b); }
       if (mode !== 'word') { button('↑', '上移', index === 0, function () { moveItem(index, index - 1); }); button('↓', '下移', index === groups[mode].length - 1, function () { moveItem(index, index + 1); }); }
@@ -123,6 +124,24 @@
       if (!files[0].size || files[0].size > core.maxFile) { message('Word 文件必须大于 0 且不超过 50 MB'); return; }
       groups.word = [{ name: files[0].name, file: files[0] }]; invalidate(); render(); return;
     }
+    if (mode === 'pdf') {
+      var pending = Array.prototype.map.call(files, function (file) { return { name: file.name, file: file }; });
+      var combined = groups.pdf.concat(pending);
+      if (combined.length > 200 || total(combined) > core.maxTotal) { message('最多 200 个 PDF，总计不能超过 200 MB'); return; }
+      if (pending.some(function (item) { return !/\.pdf$/i.test(item.name) || !item.file.size || item.file.size > core.maxFile; })) { message('请选择非空的 PDF，单个文件不能超过 50 MB'); return; }
+      if (pending.some(function (item, index) { return combined.slice(0, groups.pdf.length + index).some(function (old) { return old.name === item.name && old.file.size === item.file.size && old.file.lastModified === item.file.lastModified; }); })) { message('选择了重复的 PDF，请移除重复文件后重试'); return; }
+      signal = { cancelled: false }; message(''); setBusy(true, '正在读取 PDF 页数…');
+      try {
+        var inspected = await window.PDFMerge.inspect(pending, signal, function (done, count) { el('progress').value = done / count * 100; text('progressText', '正在读取 PDF：' + done + ' / ' + count); });
+        if (signal.cancelled) throw new Error('已取消');
+        var pages = groups.pdf.reduce(function (n, item) { return n + item.pages; }, 0);
+        pending.forEach(function (item, index) { item.pages = inspected.counts[index]; pages += item.pages; });
+        if (pages > 1000) throw new Error('合并后最多支持 1000 页，请分批处理');
+        groups.pdf = combined; invalidate();
+      } catch (error) { message(signal.cancelled ? '已取消添加，原文件列表已保留。' : error.message, signal.cancelled); }
+      finally { setBusy(false); }
+      return;
+    }
     var errors = [], list = groups.images, sum = total(list), added = 0;
     Array.prototype.forEach.call(files, function (file) {
       if (!core.imagePattern.test(file.name)) { errors.push(file.name + '：图片格式不支持'); return; }
@@ -135,21 +154,21 @@
   }
   function setMode(value) {
     if (busy) return; names[mode] = el('outputName').value; mode = value; invalidate();
-    ['zip','images','word'].forEach(function (name) { el(name + 'Tab').className = 'tab' + (name === mode ? ' active' : ''); el(name + 'Tab').setAttribute('aria-pressed', String(name === mode)); });
-    var zip = mode === 'zip', word = mode === 'word';
-    text('listTitleText', word ? '确认待转换文档' : '确认 PDF 页面顺序');
-    text('stepTitle', zip ? '导入一个压缩包' : word ? '选择一个 Word 文档' : '添加需要合并的图片');
-    text('stepHint', zip ? '图片以 1、2、3… 命名，解压后按数字大小自动排序。' : word ? '支持 DOC、DOCX，生成一份便于阅读和分享的 PDF。' : '可多次添加图片，按照你希望的阅读顺序排列。');
-    text('dropTitle', zip ? '将压缩包拖放到这里' : word ? '将 Word 文档拖放到这里' : '将多张图片拖放到这里');
-    text('dropHint', zip ? '支持文件夹内的图片，自动忽略非图片文件' : word ? '一次选择一个文档，尽量保留文字、表格和图片版式' : '支持 JPG、PNG、WebP、BMP、GIF，可一次选择多张');
-    text('chooseBtn', zip ? '选择压缩包' : word ? '选择 Word 文档' : '选择图片');
-    text('limits', zip ? 'ZIP / RAR / 7Z · 最大 200 MB · 最多 200 张图片' : word ? 'DOC / DOCX · 单个文件最大 50 MB' : '单张最大 50 MB / 2000 万像素 · 最多 200 张 / 200 MB');
-    text('listHint', word ? '确认文档后点击生成，完成后下载对应 PDF。' : '从上到下依次为第 1、2、3… 页，可拖动、上下移动或直接改页码。');
-    text('formatNote', word ? '不支持密码保护文档；复杂排版及缺失字体可能影响转换结果。' : '一张图片一页，保持比例；透明背景转为白色；GIF 仅导出一帧，最长边超过 4000 像素会适当缩小。');
-    el('fileInput').accept = zip ? '.zip,.rar,.7z' : word ? '.doc,.docx' : '.jpg,.jpeg,.png,.webp,.bmp,.gif'; el('fileInput').multiple = mode === 'images'; el('fileInput').value = '';
+    ['zip','images','word','pdf'].forEach(function (name) { el(name + 'Tab').className = 'tab' + (name === mode ? ' active' : ''); el(name + 'Tab').setAttribute('aria-pressed', String(name === mode)); });
+    var zip = mode === 'zip', word = mode === 'word', pdf = mode === 'pdf';
+    text('listTitleText', word ? '确认待转换文档' : pdf ? '确认 PDF 文件顺序' : '确认 PDF 页面顺序');
+    text('stepTitle', zip ? '导入一个压缩包' : word ? '选择一个 Word 文档' : pdf ? '添加需要合并的 PDF' : '添加需要合并的图片');
+    text('stepHint', zip ? '图片以 1、2、3… 命名，解压后按数字大小自动排序。' : word ? '支持 DOC、DOCX，生成一份便于阅读和分享的 PDF。' : pdf ? '可多次添加 PDF，按文件顺序合并，保留每份文件内部的页面顺序。' : '可多次添加图片，按照你希望的阅读顺序排列。');
+    text('dropTitle', zip ? '将压缩包拖放到这里' : word ? '将 Word 文档拖放到这里' : pdf ? '将多个 PDF 拖放到这里' : '将多张图片拖放到这里');
+    text('dropHint', zip ? '支持文件夹内的图片，自动忽略非图片文件' : word ? '一次选择一个文档，尽量保留文字、表格和图片版式' : pdf ? '保留原页面尺寸、方向与文字内容' : '支持 JPG、PNG、WebP、BMP、GIF，可一次选择多张');
+    text('chooseBtn', zip ? '选择压缩包' : word ? '选择 Word 文档' : pdf ? '选择 PDF 文件' : '选择图片');
+    text('limits', zip ? 'ZIP / RAR / 7Z · 最大 200 MB · 最多 200 张图片' : word ? 'DOC / DOCX · 单个文件最大 50 MB' : pdf ? '单个最大 50 MB · 最多 200 个 / 200 MB / 1000 页' : '单张最大 50 MB / 2000 万像素 · 最多 200 张 / 200 MB');
+    text('listHint', word ? '确认文档后点击生成，完成后下载对应 PDF。' : pdf ? '从上到下依次拼接整份 PDF，可拖动、上下移动或直接改文件序号。' : '从上到下依次为第 1、2、3… 页，可拖动、上下移动或直接改页码。');
+    text('formatNote', word ? '不支持密码保护文档；复杂排版及缺失字体可能影响转换结果。' : pdf ? '不支持加密 PDF；可填写表单、数字签名请先打印为普通 PDF。合并不保留原书签和附件。' : '一张图片一页，保持比例；透明背景转为白色；GIF 仅导出一帧，最长边超过 4000 像素会适当缩小。');
+    el('fileInput').accept = zip ? '.zip,.rar,.7z' : word ? '.doc,.docx' : pdf ? '.pdf' : '.jpg,.jpeg,.png,.webp,.bmp,.gif'; el('fileInput').multiple = mode === 'images' || pdf; el('fileInput').value = '';
     el('outputName').value = names[mode] || '图片合并'; render(); if (word) checkService();
   }
-  function outputName() { var name = el('outputName').value.trim().replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); return (name || '图片合并') + '.pdf'; }
+  function outputName() { var name = el('outputName').value.trim().replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); return (name || (mode === 'pdf' ? 'PDF合并' : '图片合并')) + '.pdf'; }
   function result(name, href, remote) { text('resultName', name); el('downloadBtn').href = href; el('downloadBtn').download = name; text('resultHint', remote ? '请在 60 分钟内下载，服务器会自动清理过期文件。' : 'PDF 已保存在当前页面，请及时下载；刷新页面后需重新生成。'); show('resultBox', true); el('downloadBtn').focus(); }
   async function convert() {
     if (busy || !groups[mode].length || mode === 'word' && !wordReady) return;
@@ -163,6 +182,10 @@
           resultURL = URL.createObjectURL(metadata);
           result(groups.word[0].name.replace(/\.docx?$/i, '.pdf'), resultURL, false);
         } else result(metadata.name, apiPath('download') + '?id=' + encodeURIComponent(metadata.id), true);
+      } else if (mode === 'pdf') {
+        var merged = await window.PDFMerge.merge(groups.pdf, signal, function (done, count) { el('progress').value = done / count * 100; text('progressText', '正在合并 PDF：' + done + ' / ' + count + ' 个文件'); });
+        if (signal.cancelled) throw new Error('已取消');
+        resultURL = URL.createObjectURL(merged); result(outputName(), resultURL, false);
       } else {
         var blob = await core.imagesPDF(groups[mode], { paper: el('paper').value, orientation: el('orientation').value, margin: Number(el('margin').value) }, signal, function (done, count) { el('progress').value = done / count * 100; text('progressText', '正在生成 PDF：' + done + ' / ' + count + ' 页'); });
         if (signal.cancelled) throw new Error('已取消'); resultURL = URL.createObjectURL(blob); result(outputName(), resultURL, false);
@@ -170,7 +193,7 @@
     } catch (error) { message(signal.cancelled ? '已取消处理，文件列表已保留。' : error.message, signal.cancelled); }
     finally { setBusy(false); }
   }
-  ['zip','images','word'].forEach(function (name) { el(name + 'Tab').onclick = function () { setMode(name); }; });
+  ['zip','images','word','pdf'].forEach(function (name) { el(name + 'Tab').onclick = function () { setMode(name); }; });
   el('chooseBtn').onclick = function () { el('fileInput').click(); };
   el('fileInput').onchange = function () { var files = this.files; receiveFiles(files); this.value = ''; };
   el('clearBtn').onclick = function () { revokeItems(groups[mode]); groups[mode] = []; if (mode === 'zip') zipLabel = ''; invalidate(); render(); };
@@ -178,7 +201,7 @@
   ['paper','orientation','margin','outputName'].forEach(function (id) { el(id).onchange = function () { invalidate(); update(); }; });
   el('convertBtn').onclick = convert;
   el('retryService').onclick = checkService;
-  el('cancelBtn').onclick = function () { signal.cancelled = true; if (xhr) xhr.abort(); text('progressText', '正在取消…'); };
+  el('cancelBtn').onclick = function () { signal.cancelled = true; if (signal.abort) signal.abort(); if (xhr) xhr.abort(); text('progressText', '正在取消…'); };
   var drop = el('dropzone');
   ['dragenter','dragover'].forEach(function (event) { drop.addEventListener(event, function (e) { e.preventDefault(); if (!busy && dragIndex < 0) drop.classList.add('over'); }); });
   ['dragleave','drop'].forEach(function (event) { drop.addEventListener(event, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });

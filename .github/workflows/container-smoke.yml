@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Release containing offline image archives
         required: true
-        default: v1.2.1
+        default: v1.3.0
       verify_launcher:
         description: Test bundled official launcher before rebuilding release images
         type: boolean
@@ -41,10 +41,11 @@ jobs:
           assert tag == 'v'+release['version']
           stamp=release['build_time']
           assert re.fullmatch(r'\d{14}',stamp)
-          image='word-pdf-'+stamp+'-'+os.environ['IMAGE_ARCH']
+          alias='amd' if os.environ['IMAGE_ARCH']=='amd64' else os.environ['IMAGE_ARCH']
+          image='word-pdf-'+stamp+'-'+alias+'-'+release['version']
           name=image+'.tar.gz'
           with open(os.environ['GITHUB_ENV'],'a') as env:
-              env.write('IMAGE_FILE='+name+'\nIMAGE_NAME='+image+':'+release['version']+'\n')
+              env.write('IMAGE_FILE='+name+'\nIMAGE_NAME='+image+':latest'+'\n')
           base='https://github.com/weiliang-muxue/pdf-converter/releases/download/'+tag+'/'
           for filename in [name,name+'.sha256']:
               urllib.request.urlretrieve(base+filename,filename)

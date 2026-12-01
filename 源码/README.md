@@ -129,3 +129,9 @@ GitHub 的 container-smoke 工作流下载精确交付归档，在 amd64 / ARM64
 RAR/7Z 通过 /word-api/archive 在单次请求内转换成图片 ZIP，随后浏览器排序并生成 PDF。每个文件走限量 stdout 管道，避免解包到用户指定路径；单文件、总量、数量、时间和进程内存均有限制。Linux 利用镜像已有 /bin/sh 的 ulimit 后 exec 静态 7zzs，命令字符串固定、文件名只通过位置参数传入，不在 Go 运行时自身设置低地址空间上限。完整原版 7-Zip 二进制、许可和对应源码在 third_party/7zip，部署时无需下载。
 
 最终工作流对每个架构连续发起 100 个压缩包请求，并检查禁网、零外部挂载、Word DOC/DOCX、无持久文件、取消及正常终止。amd64 同时运行真实 Chrome 网页测试，逐页检查 PDF 中图片顺序、尺寸与中文 Word 内容。测试浏览器的字体从交付镜像复制到独立测试目录，不改变交付镜像。
+
+## v1.3.0 PDF 合并
+
+网页源在 html/网站文件；pdf-merge.js 每次启动独立 Worker，PDF 文件按用户顺序复制页面，取消和 120 秒超时会终止 Worker。pdf-lib 固定 1.17.1，本地脚本及许可证随网页、单文件 HTML、Go 嵌入资源和镜像交付。
+修改网页后执行 html/生成单文件.cjs、tools/sync_container_web.py。原生镜像测试还会校验新增资源，完整浏览器测试检查合并、拒绝异常文档、取消恢复及 Word 隐藏就绪提示。verify_container_pdfs.py 独立检查文本、页数、页序、页面大小、旋转和 CropBox。
+镜像版本和北京时间批次统一来自 container/release.json；amd64 的用户文件名别名为 amd，镜像元数据和 ELF 仍为 amd64。

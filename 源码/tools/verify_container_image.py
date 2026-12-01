@@ -26,7 +26,8 @@ with tarfile.open(path,'r:gz') as outer:
     assert '--standalone' in config['config']['Cmd']
     assert config['config']['Cmd'][-1]=='/usr/lib/libreoffice/program/oosplash'
     assert config['config']['StopSignal']=='SIGTERM'
-    assert entry['RepoTags']==['word-pdf-'+config['config']['Labels']['com.pdf-tool.build-time']+'-'+expected_arch+':'+config['config']['Labels']['org.opencontainers.image.version']]
+    assert entry['RepoTags']==['word-pdf-'+config['config']['Labels']['com.pdf-tool.build-time']+'-'+('amd' if expected_arch == 'amd64' else expected_arch)+'-'+config['config']['Labels']['org.opencontainers.image.version']+':latest']
+    assert path.name == entry['RepoTags'][0].removesuffix(':latest') + '.tar.gz'
     assert not config['config'].get('Volumes')
     members={}
     registry_hashes={}
@@ -46,6 +47,7 @@ with tarfile.open(path,'r:gz') as outer:
     for name in ['opt/pdf-tool/pdf-tool','opt/pdf-tool/7zzs','bin/dash','usr/lib/libreoffice/program/soffice.bin','usr/lib/libreoffice/program/oosplash']:
         assert members[name].isfile() and members[name].mode & 0o111
     assert members['opt/pdf-tool/licenses/7zip-License.txt'].isfile()
+    assert members['opt/pdf-tool/licenses/PDF-LIB-LICENSE.txt'].isfile()
     assert members['opt/pdf-tool/licenses/7zip-source.tar.xz'].isfile()
     for name, value in registry_hashes.items():
         prefix='usr/lib/libreoffice/share/.registry/'

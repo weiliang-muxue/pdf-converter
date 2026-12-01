@@ -224,9 +224,13 @@ func main() {
 	}
 	must(ready, "startup conversion failed")
 	s, b := get("/")
-	must(s == 200 && bytes.Contains(b, []byte("压缩包转 PDF")) && bytes.Contains(b, []byte("Word 转 PDF")), "web missing")
+	must(s == 200 && bytes.Contains(b, []byte("压缩包转 PDF")) && bytes.Contains(b, []byte("Word 转 PDF")) && bytes.Contains(b, []byte("PDF 合并")), "web missing")
 	s, b = get("/assets/app.js")
 	must(s == 200 && bytes.Contains(b, []byte("directDownload")), "frontend missing")
+	for _, asset := range []string{"pdf-lib.min.js", "pdf-merge.js", "pdf-merge-worker.js", "PDF-LIB-LICENSE.txt"} {
+		s, b = get("/assets/" + asset)
+		must(s == 200 && len(b) > 100, "PDF merge offline asset missing: "+asset)
+	}
 	s, b = get("/word-api/status")
 	var status map[string]interface{}
 	json.Unmarshal(b, &status)

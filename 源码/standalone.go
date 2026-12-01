@@ -63,7 +63,7 @@ func (a *application) standaloneHandler() http.Handler {
 	files := http.FileServer(http.FS(web))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/", "/index.html", "/assets/style.css", "/assets/app.js", "/assets/core.js", "/assets/jszip.min.js", "/assets/JSZIP-LICENSE.txt":
+		case "/", "/index.html", "/assets/style.css", "/assets/app.js", "/assets/core.js", "/assets/jszip.min.js", "/assets/JSZIP-LICENSE.txt", "/assets/pdf-lib.min.js", "/assets/PDF-LIB-LICENSE.txt", "/assets/pdf-merge.js", "/assets/pdf-merge-worker.js":
 			if r.Method != "GET" && r.Method != "HEAD" {
 				w.Header().Set("Allow", "GET, HEAD")
 				fail(w, 405, "请求方法不支持")
@@ -79,7 +79,7 @@ func (a *application) standaloneHandler() http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'")
 		mux.ServeHTTP(w, r)
 	})
 }

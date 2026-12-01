@@ -2,3 +2,7 @@
 
 # Preserve the upstream license byte-for-byte (original CRLF).
 源码/third_party/7zip/License.txt whitespace=cr-at-eol
+
+# Generated HTML and vendored license notices preserve upstream whitespace.
+html/index.html whitespace=-blank-at-eol,cr-at-eol
+**/PDF-LIB-LICENSE.txt whitespace=-blank-at-eol,cr-at-eol
