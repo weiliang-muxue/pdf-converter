@@ -1,0 +1,14 @@
+{
+  "architecture": "amd64",
+  "tag": "word-pdf-20261201084844-amd-1.3.0:latest",
+  "image_id": "sha256:7a1c0dd809e832f4d9e9e94a2cce9f71de2670239d8654e066fb7ffd197bcb34",
+  "bytes": 271077354,
+  "sha256": "188ad7c9dce44a9a32377424ad7561697b970435ef509c558f22dd3b46c84424",
+  "archive": "word-pdf-20261201084844-amd-1.3.0.tar.gz",
+  "runtime_sha256": "95bfb49a3db52b8b567cad71902ac768b3ba07b555b3dd4babf58c5c48c5633d",
+  "binary_sha256": "a8cbe5da914e75c909a6a4dd407283627b45ce4f51dc91a738e9c90c4710096a",
+  "diff_ids": [
+    "sha256:5c6b9d638a0ec29cb5ff6ae3a2e2ae4b730ca0d52fd9e6009cdfc9299260b098",
+    "sha256:d28cea6519c1676fdbf83f265a37b83ff7496891e4690e3543ffc68134019ece"
+  ]
+}

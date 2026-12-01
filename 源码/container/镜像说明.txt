@@ -59,4 +59,8 @@ SIGTERM 后停止就绪，留 5 秒传播窗口，最多等待在途请求 360 �
 代码仓库：https://github.com/weiliang-muxue/pdf-converter
 EXE 和 Nginx 既有离线包保留在 v1.1.2 Release，本次 v1.3.0 更新容器镜像。
 新版网页源码 RAR/7Z 入口需要配套新版解压接口，不能仅替换旧 Nginx 包的 HTML。
-本次 v1.3.0 正在进行双架构原生容器及完整浏览器验收；通过后发布为正式版。
+最终验收已通过：两种架构各 100 次压缩包请求，真实 DOC/DOCX、取消及临时文件清理，禁网、非 root、零外部挂载。
+完整 Chrome 网页验证通过：PDF 合并、排序、异常文档拒绝、取消重试、Word 就绪提示隐藏及下载。
+独立 PDF 校验通过：页序、文字、页面尺寸、旋转及裁剪范围。
+实际 docker load 输出已确认，与上述两种架构镜像名一致。
+验收记录：https://github.com/weiliang-muxue/pdf-converter/actions/runs/46557249008
