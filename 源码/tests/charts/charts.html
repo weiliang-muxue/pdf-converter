@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>图表保真验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:1280px;background:white;font:18px Arial,sans-serif;color:#172b4d}header{height:100px;padding:20px 36px}h1{font-size:28px;margin:0;color:#8b2071}.colors{display:flex;gap:30px;font-weight:bold}.colors span:nth-child(1){color:#cc2244}.colors span:nth-child(2){color:#009988}.colors span:nth-child(3){color:#3366dd}.chart{width:1280px;height:470px}.row{display:flex}.row .chart{width:640px;height:460px}.spacer{height:120px;background:#f5f6fa}.boundary{height:560px}footer{height:100px;display:flex;align-items:center;gap:20px;color:#bb8800;padding:20px 36px}.icon{width:48px;height:48px;flex:none}
+</style>
+<header><h1>图表、引导线与文字原色检查</h1><div class="colors"><span>RED TEXT MMM</span><span>GREEN TEXT MMM</span><span>BLUE TEXT MMM</span></div></header>
+<div id="dual" class="chart"></div><div class="row"><div id="pie" class="chart"></div><div id="line" class="chart"></div></div>
+<div id="bar" class="chart"></div><div class="spacer">分页边界检查 / PAGE BOUNDARY</div><div id="canvas" class="chart boundary"></div>
+<footer><svg class="icon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#009988"/><path d="M10 24 20 34 39 14" fill="none" stroke="white" stroke-width="5"/></svg><svg class="icon" viewBox="0 0 48 48"><path d="M24 2 46 44H2Z" fill="#cc2244"/><path d="M24 15v14m0 6v3" stroke="white" stroke-width="4"/></svg>FOOTER ICONS / END OF CHARTS</footer>
+<script src="echarts.min.js"></script><script>
+const palette=['#cc2244','#009988','#3366dd','#bb8800'];window.instances=[];
+function make(id,option,renderer){const chart=echarts.init(document.getElementById(id),null,{renderer:renderer||'svg'});chart.setOption(Object.assign({animationDuration:800,color:palette,textStyle:{fontFamily:'Arial',fontSize:18}},option));instances.push(chart);}
+const data=[{value:42,name:'ALPHA 42%'},{value:28,name:'BETA 28%'},{value:18,name:'GAMMA 18%'},{value:12,name:'DELTA 12%'}];
+function pie(center,radius,prefix){return {type:'pie',center:center,radius:radius,data:data.map(x=>({value:x.value,name:prefix+x.name})),label:{show:true,position:'outside',fontSize:19,color:'#8b2071',formatter:'{b}'},labelLine:{show:true,length:28,length2:34,lineStyle:{color:'#172b4d',width:2}},avoidLabelOverlap:true};}
+make('dual',{title:{text:'DUAL PIE / 外侧说明与引导线',left:'center',textStyle:{color:'#8b2071',fontSize:24}},series:[pie(['25%','54%'],[0,90],'L. '),pie(['75%','54%'],[50,90],'R. ')]});
+make('pie',{title:{text:'SINGLE PIE',left:'center',textStyle:{color:'#cc2244'}},series:[pie(['50%','56%'],[0,110],'')]});
+const axes={xAxis:{type:'category',data:['JAN','FEB','MAR','APR','MAY','JUN'],axisLabel:{color:'#8b2071',fontSize:18}},yAxis:{type:'value',axisLabel:{color:'#009988',fontSize:18}},legend:{bottom:0,textStyle:{color:'#3366dd',fontSize:18}}};
+make('line',Object.assign({},axes,{title:{text:'LINE CHART',left:'center',textStyle:{color:'#3366dd'}},grid:{left:70,right:35,top:65,bottom:75},series:[{name:'SERIES RED',type:'line',data:[15,65,32,85,54,95],lineStyle:{width:4},symbolSize:12},{name:'SERIES GREEN',type:'line',data:[80,45,65,30,75,40],lineStyle:{width:4},symbolSize:12}]}));
+make('bar',Object.assign({},axes,{title:{text:'BAR CHART',left:'center',textStyle:{color:'#009988'}},grid:{left:85,right:60,top:65,bottom:75},series:[{name:'BAR RED',type:'bar',data:[25,65,45,85,54,95],label:{show:true,position:'top',color:'#cc2244',fontSize:18}},{name:'BAR GREEN',type:'bar',data:[80,45,65,30,75,40],label:{show:true,position:'top',color:'#009988',fontSize:18}}]}));
+make('canvas',Object.assign({},axes,{title:{text:'CANVAS ACROSS PAGE',left:'center',textStyle:{color:'#8b2071',fontSize:24}},grid:{left:85,right:60,top:65,bottom:75},series:[{name:'CANVAS BLUE',type:'bar',itemStyle:{color:'#3366dd'},data:[95,75,55,35,65,85]},{name:'CANVAS GOLD',type:'line',itemStyle:{color:'#bb8800'},lineStyle:{width:6},data:[20,40,60,80,50,30]}]}),'canvas');
+setTimeout(()=>{window.chartsReady=true},1200);
+</script></html>

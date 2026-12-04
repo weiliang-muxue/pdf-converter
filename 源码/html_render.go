@@ -440,6 +440,16 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 		paperWidth, paperHeight = paperHeight, paperWidth
 	}
 	scale := paperWidth * 96 / float64(width)
+	if options.Paper == "a4" {
+		// Keep complete chart containers together when they fit on one sheet.
+		// This only influences fragmentation: chart options, colors, fonts,
+		// geometry and resource contents are left as supplied by the user.
+		maxHeight := paperHeight * 96 / scale
+		expression := `(function(maxHeight){var seen=new Set();document.querySelectorAll('[_echarts_instance_],[data-highcharts-chart],.js-plotly-plot,canvas,svg,img').forEach(function(node){var root=node.closest('[_echarts_instance_],[data-highcharts-chart],.js-plotly-plot')||node;var rect=root.getBoundingClientRect();if(root===node&&(node.tagName.toLowerCase()==='canvas'||node.tagName.toLowerCase()==='svg')){var parent=node.parentElement;if(parent&&parent!==document.body){var pr=parent.getBoundingClientRect();if(pr.width>=rect.width-2&&pr.width<=rect.width+8&&pr.height>=rect.height&&pr.height<=maxHeight-2){root=parent;rect=pr;}}}if(!seen.has(root)&&rect.height>0&&rect.height<=maxHeight-2){seen.add(root);root.style.setProperty('break-inside','avoid','important');root.style.setProperty('page-break-inside','avoid','important');}});return seen.size;})(` + strconv.FormatFloat(maxHeight, 'f', 2, 64) + `)`
+		if err = evaluate(expression, nil); err != nil {
+			return err
+		}
+	}
 	if options.Paper == "long" {
 		if metrics.Height > 18000 {
 			return errors.New("网页长页最多 18000 像素，请改用 A4 分页")

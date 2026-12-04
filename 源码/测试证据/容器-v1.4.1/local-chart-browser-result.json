@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "errors": [],
+  "checks": [
+    "Default wait: animated SVG dual pie with leader lines and labels",
+    "SVG single pie, line and bar charts with original text colors",
+    "Canvas chart across the A4 page boundary",
+    "SVG footer icons",
+    "A4 and long-page download from released image"
+  ]
+}

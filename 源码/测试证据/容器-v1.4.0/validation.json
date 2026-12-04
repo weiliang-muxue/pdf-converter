@@ -1,0 +1,214 @@
+{
+  "version": "1.4.0",
+  "image_source_commit": "e36260fab228859eefde8d532a43c0428dddd8b1",
+  "test_commit": "77232c4335d42d6965420096ad36036dbc7300b3",
+  "native": {
+    "run_id": 47332922151,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/weiliang-muxue/pdf-converter/actions/runs/47332922151",
+    "jobs": [
+      {
+        "id": 145040894584,
+        "name": "smoke (arm64, ubuntu-24.04-arm)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Download and verify release archive",
+            "conclusion": "success"
+          },
+          {
+            "name": "Import image and build smoke client",
+            "conclusion": "success"
+          },
+          {
+            "name": "Embed verification client in disposable test image",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test offline unprivileged container",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check full browser flow against the released image",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Keep browser evidence",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Show diagnostics",
+            "conclusion": "success"
+          },
+          {
+            "name": "Remove test container",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 145040894959,
+        "name": "smoke (amd64, ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Download and verify release archive",
+            "conclusion": "success"
+          },
+          {
+            "name": "Import image and build smoke client",
+            "conclusion": "success"
+          },
+          {
+            "name": "Embed verification client in disposable test image",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test offline unprivileged container",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check full browser flow against the released image",
+            "conclusion": "success"
+          },
+          {
+            "name": "Keep browser evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Show diagnostics",
+            "conclusion": "success"
+          },
+          {
+            "name": "Remove test container",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "browser_checks": [
+    "ZIP numeric order 1, 2, 3, 10 and downloadable PDF",
+    "Invalid, encrypted, traversal, oversized and corrupt ZIP rejected; previous list preserved",
+    "Manual selection order, up button, page-number move and drag reorder",
+    "Numeric sort and remove",
+    "Transparent PNG, EXIF-rotated JPEG and WebP; original paper dimensions",
+    "Corrupt image errors and cancellation preserve editable list",
+    "ZIP and image conversion made no backend requests",
+    "PDF merge: repeated selection, file page counts, up button, sequence input, drag and Blob download",
+    "Invalid, encrypted, form, empty, oversized-page and duplicate PDFs rejected without losing existing files or result",
+    "PDF numeric sort, remove, regenerated result and four-tab mobile layout",
+    "Real PDF worker cancellation preserves files and a fresh merge succeeds afterwards",
+    "PDF merge completed with no backend requests",
+    "数字照片.rar: extracted, naturally sorted, PDF downloaded",
+    "数字照片-rar5.rar: extracted, naturally sorted, PDF downloaded",
+    "数字照片.7z: extracted, naturally sorted, PDF downloaded",
+    "Encrypted 7Z rejected and previous images preserved",
+    "DOCX returned in the same request as a browser Blob, without download token",
+    "PDF download works without any server request; no Pod affinity or retained file required",
+    "No JavaScript errors or external network requests"
+  ],
+  "pdf_checks": [
+    "ZIP数字排序.pdf: page order [1, 2, 3, 10], readable JPEG objects and selected paper dimensions",
+    "手动排序.pdf: page order [2, 3, 1], readable JPEG objects and selected paper dimensions",
+    "RAR数字排序.pdf: page order [1, 2, 3, 10], readable JPEG objects and selected paper dimensions",
+    "RAR5数字排序.pdf: page order [1, 2, 3, 10], readable JPEG objects and selected paper dimensions",
+    "7Z数字排序.pdf: page order [1, 2, 3, 10], readable JPEG objects and selected paper dimensions",
+    "PNG transparency flattened to white; EXIF orientation and 96 DPI dimensions correct; WebP decoded",
+    "PDF合并.pdf: exact document and internal page order, text, dimensions, rotation and crop box preserved",
+    "PDF排序移除.pdf: exact document and internal page order, text, dimensions, rotation and crop box preserved",
+    "PDF取消后重试.pdf: exact document and internal page order, text, dimensions, rotation and crop box preserved",
+    "DOCX: 2 pages, Chinese text and page-break markers preserved"
+  ],
+  "html_browser_checks": [
+    "multiple HTMLs yield separate PDFs with unchanged basenames and A4 default",
+    "one broken HTML does not discard other successful PDFs",
+    "colliding output names are rejected",
+    "html.zip retains bundled CSS, SVG, scripts and relative paths",
+    "html-rar4.rar retains bundled CSS, SVG, scripts and relative paths",
+    "html-rar5.rar retains bundled CSS, SVG, scripts and relative paths",
+    "html.7z retains bundled CSS, SVG, scripts and relative paths",
+    "optional original-width long page",
+    "downloads work with the service unreachable after conversion",
+    "mobile layout has no horizontal overflow"
+  ],
+  "html_pdf_checks": [
+    "中文报告.pdf: paper dimensions and selectable text",
+    "中文报告.pdf: rendered background colors and two-column grid",
+    "second.pdf: paper dimensions and selectable text",
+    "html.zip.pdf: paper dimensions and selectable text",
+    "html.zip.pdf: rendered background colors and two-column grid",
+    "html-rar4.rar.pdf: paper dimensions and selectable text",
+    "html-rar4.rar.pdf: rendered background colors and two-column grid",
+    "html-rar5.rar.pdf: paper dimensions and selectable text",
+    "html-rar5.rar.pdf: rendered background colors and two-column grid",
+    "html.7z.pdf: paper dimensions and selectable text",
+    "html.7z.pdf: rendered background colors and two-column grid",
+    "HTML长页.pdf: paper dimensions and selectable text",
+    "离线再次下载.pdf: paper dimensions and selectable text"
+  ],
+  "assets": {
+    "word-pdf-20261204183446-amd-1.4.0.tar.gz.sha256": {
+      "sha256": "2f2d8d9dbe494e99e9b50e1d92657b0e686d688b69250510dd09940f866e2463",
+      "size": 108,
+      "id": 831939011
+    },
+    "word-pdf-20261204183446-amd-1.4.0.tar.gz": {
+      "sha256": "6ebb960ba889942b178cdb002dfbbc0288413c118531b45776c3342df7f477ab",
+      "size": 463082654,
+      "id": 831939297
+    },
+    "word-pdf-20261204183446-arm64-1.4.0.tar.gz.sha256": {
+      "sha256": "7745219a539756396cdec3d7b77b5069ada5b00cb04c35db0fef9606cd8095ba",
+      "size": 110,
+      "id": 831952623
+    },
+    "word-pdf-20261204183446-arm64-1.4.0.tar.gz": {
+      "sha256": "831204a9fc0758b53ee65f5f7fbdb2f2844438d0c110394b900bc9e54b2cd80e",
+      "size": 460983489,
+      "id": 832006517
+    }
+  },
+  "constraints": {
+    "offline_native": true,
+    "external_mounts": false,
+    "pod_affinity": false,
+    "retained_conversion_files": false
+  },
+  "scope": "Native amd64 and arm64 Linux runners; real Chrome browser. Actual customer Alibaba Linux 3 K8S/SLB and Win7 client hardware were not accessed."
+}

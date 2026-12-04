@@ -146,3 +146,9 @@ RAR/7Z 通过 /word-api/archive 在单次请求内转换成图片 ZIP，随后�
 修改网页后运行 `../html/生成单文件.cjs` 与 `tools/sync_container_web.py`，再以 `-mod=vendor` 编译两个 Linux 架构。`tools/build_container_images.py` 将 LibreOffice 与 Chromium 依赖去重合并，输出 Docker-save 离线镜像；用 `tools/verify_container_image.py` 独立验证。
 
 `html_batch_test.go` 覆盖上传校验、冲突文件名、真实浏览器批量转换及资源加载；通过 `PDF_TOOL_HTML_ENGINE` 指定测试浏览器。`tests/html_browser.cjs` 检查多选、四种压缩格式、部分失败、下载及手机布局，`tests/verify_html_pdfs.py` 独立检查 A4 页数、同名文件、中文文字和渲染后的背景及两列布局。原生 Linux 测试还验证禁网、非 root、零挂载和取消清理。
+
+## v1.4.1 图表分页与保真验证
+
+A4 打印前对一页可容纳的 ECharts、Highcharts、Plotly 容器以及 SVG/Canvas/图片设置 break-inside:avoid，仅影响分页，不重写图表配置、文字、颜色和字体。长页不设置该规则。原 HTML 自身的截断、资源或字体缺失不由转换器重写修复。
+
+测试夹具使用官方 Apache ECharts 6.0.0（只用于测试，不进入产品镜像），包含双饼图外侧文字与引导线、单饼图、SVG 折线和柱状图、跨页位置的 Canvas 柱线图和 SVG 图标。chart_browser.cjs 对实际交付镜像执行网页上传及下载，verify_chart_pdfs.py 独立检查 15 项：文本完整、色彩面积对照、图标完整、图表整体分页以及长页布局。上游许可证和校验值位于 tests/charts。

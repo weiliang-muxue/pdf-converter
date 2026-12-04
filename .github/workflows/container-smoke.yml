@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Release containing offline image archives
         required: true
-        default: v1.4.0
+        default: v1.4.1
       verify_launcher:
         description: Test bundled official launcher before rebuilding release images
         type: boolean
@@ -101,8 +101,10 @@ jobs:
           export PLAYWRIGHT_MODULE="$PWD/.browser-test/node_modules/playwright"
           node 源码/tests/container_browser.cjs .browser-test/fixtures .browser-test/results
           node 源码/tests/html_browser.cjs .browser-test/results
+          node 源码/tests/chart_browser.cjs .browser-test/results
           PYTHONPATH="$PWD/.browser-test/python" python3 源码/tests/verify_container_pdfs.py .browser-test/results
           PYTHONPATH="$PWD/.browser-test/python" python3 源码/tests/verify_html_pdfs.py .browser-test/results
+          PYTHONPATH="$PWD/.browser-test/python" python3 源码/tests/verify_chart_pdfs.py .browser-test/results
       - name: Keep browser evidence
         if: always() && matrix.arch == 'amd64'
         uses: actions/upload-artifact@v4
