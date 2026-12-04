@@ -1,5 +1,5 @@
 """Independent PDF content, paper size and rendered style checks."""
-import json,sys
+import json,sys,unicodedata
 from pathlib import Path
 from pypdf import PdfReader
 import pypdfium2 as pdfium
@@ -9,7 +9,13 @@ def verify(name,expected,pages=None,long=False):
     path=root/name;r=PdfReader(path)
     if pages is not None: assert len(r.pages)==pages,(name,len(r.pages))
     text='\n'.join(page.extract_text() for page in r.pages)
-    for word in expected: assert word in text,(name,word,text)
+    # Chromium's Linux CJK font maps some shared glyphs to Kangxi radicals;
+    # PDF extractors also infer different spaces between positioned glyphs.
+    # Normalize Unicode compatibility forms and layout whitespace only. The
+    # required letters, Chinese characters, order, page count and visual checks
+    # remain mandatory, so missing/wrong content still fails verification.
+    canonical=lambda value: ''.join(unicodedata.normalize('NFKC',value).split())
+    for word in expected: assert canonical(word) in canonical(text),(name,word,text)
     if not long:
         for page in r.pages:
             assert abs(float(page.mediabox.width)-595.28)<1 and abs(float(page.mediabox.height)-841.89)<1
