@@ -22,6 +22,7 @@ with tarfile.open(path,'r:gz') as outer:
     config=json.loads(data)
     assert config['os']=='linux' and config['architecture']==expected_arch
     assert config['config']['User']=='65534:65534'
+    assert config['config']['Entrypoint']==['/usr/bin/tini','--','/opt/pdf-tool/pdf-tool']
     assert config['config']['ExposedPorts']=={'8080/tcp':{}}
     assert '--standalone' in config['config']['Cmd']
     assert config['config']['Cmd'][-1]=='/usr/lib/libreoffice/program/oosplash'
@@ -41,10 +42,10 @@ with tarfile.open(path,'r:gz') as outer:
                     members[name]=member
                 if member.isfile() and (name.startswith('usr/lib/libreoffice/share/.registry/') or name.startswith('etc/libreoffice/registry/')):
                     registry_hashes[name]=digest(inner.extractfile(member))
-                if name in ['opt/pdf-tool/pdf-tool','opt/pdf-tool/7zzs']:
+                if name in ['opt/pdf-tool/pdf-tool','opt/pdf-tool/7zzs','usr/lib/chromium/chromium-headless-shell','usr/bin/tini']:
                     h=inner.extractfile(member).read(64)
                     assert h[:4]==b'\x7fELF' and int.from_bytes(h[18:20],'little')=={'amd64':62,'arm64':183}[expected_arch]
-    for name in ['opt/pdf-tool/pdf-tool','opt/pdf-tool/7zzs','bin/dash','usr/lib/libreoffice/program/soffice.bin','usr/lib/libreoffice/program/oosplash']:
+    for name in ['opt/pdf-tool/pdf-tool','opt/pdf-tool/7zzs','usr/lib/chromium/chromium-headless-shell','usr/bin/tini','bin/dash','usr/lib/libreoffice/program/soffice.bin','usr/lib/libreoffice/program/oosplash']:
         assert members[name].isfile() and members[name].mode & 0o111
     assert members['opt/pdf-tool/licenses/7zip-License.txt'].isfile()
     assert members['opt/pdf-tool/licenses/PDF-LIB-LICENSE.txt'].isfile()

@@ -47,3 +47,12 @@ pdf-lib 1.17.1 (MIT), https://github.com/Hopding/pdf-lib
 Pinned npm package SHA512 integrity verified before vendoring.
 Local bundle SHA256: 0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f
 License: html/网站文件/assets/PDF-LIB-LICENSE.txt; also included in the image.
+
+HTML rendering in v1.4.0
+Chromium headless shell and tini: unmodified official Debian bookworm packages.
+Per-architecture versions, source URLs and SHA256: third_party/chromium/*.json.
+Licenses remain under /usr/share/doc/*/copyright in the offline image.
+Source packages: https://sources.debian.org/ and https://snapshot.debian.org/ with recorded Source/Version.
+Gorilla WebSocket v1.5.3 (BSD-2-Clause): vendor/github.com/gorilla/websocket/LICENSE.
+golang.org/x/text v0.14.0 (BSD-3-Clause): vendor/golang.org/x/text/LICENSE.
+Both dependencies are vendored for offline builds; license files are included in the image.

@@ -1,4 +1,6 @@
 * -text
+源码/vendor/github.com/gorilla/websocket/AUTHORS whitespace=-blank-at-eof
+源码/vendor/github.com/gorilla/websocket/README.md whitespace=-blank-at-eof
 
 # Preserve the upstream license byte-for-byte (original CRLF).
 源码/third_party/7zip/License.txt whitespace=cr-at-eol

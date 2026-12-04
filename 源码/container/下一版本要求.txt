@@ -31,3 +31,5 @@ word-pdf-14位北京时间-架构标识-版本号:latest
 定位：html/网站文件/index.html 的 wordNotice、wordServiceLabel、wordServiceHint，以及 assets/app.js 的对应更新逻辑。
 实际服务就绪检测、转换按钮启用条件和必要的失败反馈保留；删除页面元素时同步调整 JavaScript 引用，避免空元素报错。
 实施时同步生成单文件 HTML 和容器嵌入网页，再验证 Word 选择、转换和下载流程。
+
+本次 v1.4.0：HTML 批量转同名 PDF，默认 A4 分页；ZIP/RAR/7Z 包内 HTML 与资源同时支持。验收通过后再交付镜像。

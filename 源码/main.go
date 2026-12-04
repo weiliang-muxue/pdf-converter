@@ -45,6 +45,7 @@ type application struct {
 	serverMode                  bool
 	standalone, standaloneReady bool
 	draining                    bool
+	htmlInitialized             bool
 	mu                          sync.Mutex
 	results                     map[string]result
 	busy                        chan struct{}
@@ -250,7 +251,7 @@ func (a *application) status(w http.ResponseWriter, r *http.Request) {
 	if !requireMethod(w, r, "GET") {
 		return
 	}
-	writeJSON(w, 200, map[string]interface{}{"version": version, "wordReady": a.wordReady(), "directDownload": a.standalone, "server": a.serverMode, "platform": runtime.GOOS + "/" + runtime.GOARCH, "maxMB": 200,
+	writeJSON(w, 200, map[string]interface{}{"version": version, "wordReady": a.wordReady(), "htmlReady": a.htmlReady(), "directDownload": a.standalone, "server": a.serverMode, "platform": runtime.GOOS + "/" + runtime.GOARCH, "maxMB": 200,
 		"system": hostLabel("PDF_HOST_OS", runtime.GOOS), "architecture": hostLabel("PDF_HOST_ARCH", runtime.GOARCH), "engineTarget": hostLabel("PDF_ENGINE_VARIANT", "")})
 }
 

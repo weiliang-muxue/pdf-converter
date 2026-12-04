@@ -135,3 +135,14 @@ RAR/7Z 通过 /word-api/archive 在单次请求内转换成图片 ZIP，随后�
 网页源在 html/网站文件；pdf-merge.js 每次启动独立 Worker，PDF 文件按用户顺序复制页面，取消和 120 秒超时会终止 Worker。pdf-lib 固定 1.17.1，本地脚本及许可证随网页、单文件 HTML、Go 嵌入资源和镜像交付。
 修改网页后执行 html/生成单文件.cjs、tools/sync_container_web.py。原生镜像测试还会校验新增资源，完整浏览器测试检查合并、拒绝异常文档、取消恢复及 Word 隐藏就绪提示。verify_container_pdfs.py 独立检查文本、页数、页序、页面大小、旋转和 CropBox。
 镜像版本和北京时间批次统一来自 container/release.json；amd64 的用户文件名别名为 amd，镜像元数据和 ELF 仍为 amd64。
+
+
+## HTML 批量转换（容器 v1.4.0）
+
+`html_batch.go` 流式校验上传并生成结果 ZIP；`html_archive.go` 读取压缩包中的 HTML 和相对路径资源；`html_render.go` 通过 Chromium DevTools Protocol 保留网页布局和文字，默认 A4 分页。
+结果在同次请求返回，所有临时目录均在请求结束后删除。资源通过虚拟源映射提供，拒绝外部请求；浏览器使用独立配置和关闭的网络代理，取消时终止进程组。容器由 tini 回收子进程。
+
+维护者先运行 `tools/build_html_runtime.py amd64` / `arm64` 下载并校验官方 Debian 依赖（仅制包阶段联网），依赖存放在项目“制作资料/HTML引擎离线依赖”，版本及 SHA256 清单位于 `third_party/chromium`。最终镜像运行不下载任何依赖。
+修改网页后运行 `../html/生成单文件.cjs` 与 `tools/sync_container_web.py`，再以 `-mod=vendor` 编译两个 Linux 架构。`tools/build_container_images.py` 将 LibreOffice 与 Chromium 依赖去重合并，输出 Docker-save 离线镜像；用 `tools/verify_container_image.py` 独立验证。
+
+`html_batch_test.go` 覆盖上传校验、冲突文件名、真实浏览器批量转换及资源加载；通过 `PDF_TOOL_HTML_ENGINE` 指定测试浏览器。`tests/html_browser.cjs` 检查多选、四种压缩格式、部分失败、下载及手机布局，`tests/verify_html_pdfs.py` 独立检查 A4 页数、同名文件、中文文字和渲染后的背景及两列布局。原生 Linux 测试还验证禁网、非 root、零挂载和取消清理。

@@ -1,14 +1,14 @@
 # PDF 文件工坊
 
 离线 PDF 转换工具，保留三种交付方式，当前主要交付是 K8S 独立镜像。
-v1.3.0 新增多 PDF 合并，支持调整文件顺序，保留原页面文字、尺寸和方向；去掉 Word 正常就绪提示，更新镜像命名。两种原生 Linux 架构及完整浏览器验收均已通过。
+v1.4.0 增加 HTML 批量转同名 PDF，支持 ZIP、RAR、7Z 内的 HTML 和本地资源，默认 A4 分页。当前候选版本正在验收；稳定镜像为 v1.3.0。
 v1.2.1 为上一稳定镜像；EXE、Nginx 离线包继续保留。v1.2.0 已撤回候选，请勿部署。
 
 ## 下载
 
 [新版容器镜像](https://github.com/weiliang-muxue/pdf-converter/releases/tag/v1.3.0) · [既有 EXE / Nginx 离线包](https://github.com/weiliang-muxue/pdf-converter/releases/tag/v1.1.2)
 
-- K8S：word-pdf-20261201084844-amd-1.3.0.tar.gz 或 word-pdf-20261201084844-arm64-1.3.0.tar.gz。
+- K8S：word-pdf-20261204183446-amd-1.4.0.tar.gz 或 word-pdf-20261204183446-arm64-1.4.0.tar.gz。
 - Windows EXE：pdf-tool-windows-v1.0.3.zip，包含 Win7、Win10 程序和完整共用 Word 引擎。
 - HTML/Nginx：pdf-converter-nginx-x86_64-v1.1.2.tar.gz 或 pdf-converter-nginx-aarch64-v1.1.2.tar.gz。
 - 原生龙芯：pdf-tool-linux-loong64-v1.1.2.tar.gz；上游 LoongArch64 ABI，实机未验收。
@@ -19,27 +19,32 @@ Nginx 和龙芯包是对原 1.0.3 程序的离线配置修订，程序本身仍�
 
 ## K8S 镜像
 
-镜像内置完整网页、转换程序、LibreOffice、中文字体和运行库，运行期间无需联网下载依赖。
+镜像内置完整网页、转换程序、LibreOffice、Chromium、中文字体和运行库，运行期间无需联网下载依赖。
 容器端口 8080，通过现有 Service/SLB 暴露后访问 IP:端口，无需宿主机 Nginx。
 
-- x86_64 节点选择 word-pdf-20261201084844-amd-1.3.0:latest；aarch64 节点选择 word-pdf-20261201084844-arm64-1.3.0:latest。
+- x86_64 节点选择 word-pdf-20261204183446-amd-1.4.0:latest；aarch64 节点选择 word-pdf-20261204183446-arm64-1.4.0:latest。
 - amd 名称对应实际 amd64/x86_64 架构，arm64 对应 aarch64。Docker 完整引用仍带默认标签 :latest。
 - 两种镜像功能相同，只对应服务器 CPU；Win7、Win10、信创客户端访问同一个网址。
 - 不配置外部 volumeMounts、hostPath、PVC 或共享目录。临时文件使用 Pod 自身可写层，不启用 readOnlyRootFilesystem。
 - 镜像上传到所有候选节点可访问的内网镜像仓库；扩容不需要往各台 ECS 上传文件。
 - SLB/K8S 负责流量分发，应用不加入轮询、共享结果状态或会话粘滞。
 
-Word PDF 在同一次上传请求中直接返回，浏览器下载使用本地 Blob，不再请求原 Pod。
+Word PDF 和 HTML 批量 PDF 结果在同一次上传请求中直接返回，浏览器下载使用本地 Blob，不再请求原 Pod。
 上传文件、转换结果和引擎临时配置在请求完成、失败或取消后清理。
-每个 Pod 同时执行一个 Word 或压缩包解压任务，繁忙时返回明确提示，可按负载扩容。
+每个 Pod 同时执行一个 Word、HTML 或压缩包解压任务，繁忙时返回明确提示，可按负载扩容。
 
-健康接口为 /healthz 和 /readyz；启动时真实转换测试 Word 后才就绪。
+健康接口为 /healthz 和 /readyz；启动时真实转换测试 HTML 和 Word 后才就绪。
 收到 SIGTERM 时撤销就绪并等待在途请求，建议 terminationGracePeriodSeconds 为 400，代理超时至少 360 秒。
 强制杀死 Pod 的在途请求仍需重试；已经返回浏览器的 PDF 不受影响。
 
 [完整镜像接入参数](源码/container/镜像说明.txt) · [原生 Linux 验收](https://github.com/weiliang-muxue/pdf-converter/actions/workflows/container-smoke.yml)
 
 ## 网页功能
+
+HTML 批量转换：一次多选 HTML/HTM，或上传 ZIP、RAR4/RAR5、7Z。压缩包里的每个 HTML 单独生成同名 PDF，可单独下载或打包下载。默认 A4 分页，可切换横向和网页长页；保留网页样式、背景与可选取文字。
+CSS、图片、字体和脚本需内嵌或保持相对路径随压缩包提供，不联网下载。缺少资源会逐项提示，其他成功结果继续可下载；同名 PDF 提示重命名，避免覆盖。
+最多 50 个 HTML，总输入/展开资源各 200 MB，单文件 50 MB。每页限 45 秒，整批限 5 分钟。每次完成、失败或取消后清理服务器临时文件。
+不支持 iframe、需要登录的网页和外部网络资源。缺少原字体可能替代；A4 会按纸张缩放分页。此功能须使用 v1.4.0 完整镜像，旧 EXE/Nginx 离线包保持原功能。
 
 新增 PDF 合并：一次选择或分批添加多个 PDF，拖动、上下移动、填写文件序号或按数字名称排序，按列表拼接整份文档，保留文件内部页序。文字保持可选取，不转为图片。
 最多 200 个文件、总计 200 MB、1000 页；单个最大 50 MB。支持取消和重新合并。全部在浏览器内处理，不上传、不新增服务器存储。

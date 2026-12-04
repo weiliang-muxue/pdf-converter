@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Release containing offline image archives
         required: true
-        default: v1.3.0
+        default: v1.4.0
       verify_launcher:
         description: Test bundled official launcher before rebuilding release images
         type: boolean
@@ -23,7 +23,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       IMAGE_ARCH: ${{ matrix.arch }}
       RELEASE_TAG: ${{ inputs.release_tag }}
@@ -82,7 +82,7 @@ jobs:
         run: |
           # Development-only checks; nothing is installed into the delivered image.
           npm install --prefix .browser-test --no-save --ignore-scripts playwright@1.62.1
-          python3 -m pip install --target .browser-test/python 'pypdf==5.4.0' 'Pillow==11.2.1'
+          python3 -m pip install --target .browser-test/python 'pypdf==5.4.0' 'Pillow==11.2.1' 'pypdfium2==5.13.0'
           python3 -m zipfile -e 源码/tests/browser-fixtures.zip .browser-test/fixtures
           docker run -d --name pdf-browser --network host --cap-drop ALL --security-opt no-new-privileges "${IMAGE_NAME}"
           test "$(docker inspect -f '{{len .Mounts}}' pdf-browser)" = 0
@@ -100,7 +100,9 @@ jobs:
           export FONTCONFIG_FILE="$PWD/.browser-test/fonts.conf"
           export PLAYWRIGHT_MODULE="$PWD/.browser-test/node_modules/playwright"
           node 源码/tests/container_browser.cjs .browser-test/fixtures .browser-test/results
+          node 源码/tests/html_browser.cjs .browser-test/results
           PYTHONPATH="$PWD/.browser-test/python" python3 源码/tests/verify_container_pdfs.py .browser-test/results
+          PYTHONPATH="$PWD/.browser-test/python" python3 源码/tests/verify_html_pdfs.py .browser-test/results
       - name: Keep browser evidence
         if: always() && matrix.arch == 'amd64'
         uses: actions/upload-artifact@v4

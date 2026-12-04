@@ -1,14 +1,14 @@
 (function () {
   'use strict';
-  var core = window.PDFWeb, mode = 'zip', groups = { zip: [], images: [], word: [], pdf: [] }, names = { zip: '图片合并', images: '图片合并', word: '', pdf: 'PDF合并' };
-  var zipLabel = '', busy = false, signal = { cancelled: false }, xhr = null, resultURL = null, wordReady = false, directDownload = false, serviceChecking = false, dragIndex = -1;
+  var core = window.PDFWeb, mode = 'zip', groups = { zip: [], images: [], word: [], pdf: [], html: [] }, names = { zip: '图片合并', images: '图片合并', word: '', pdf: 'PDF合并', html: '' };
+  var zipLabel = '', busy = false, signal = { cancelled: false }, xhr = null, resultURL = null, wordReady = false, htmlReady = false, htmlURLs = [], directDownload = false, serviceChecking = false, dragIndex = -1;
   function el(id) { return document.getElementById(id); }
   function text(id, value) { el(id).textContent = value; }
   function show(id, value) { el(id).hidden = !value; }
   function sizeText(value) { return value < 1048576 ? (value / 1024).toFixed(1) + ' KB' : (value / 1048576).toFixed(1) + ' MB'; }
   function total(items) { return items.reduce(function (sum, item) { return sum + item.file.size; }, 0); }
   function message(value, info) { text('message', value); el('message').className = 'message' + (info ? ' info' : ''); show('message', !!value); }
-  function invalidate() { if (resultURL) URL.revokeObjectURL(resultURL); resultURL = null; el('downloadBtn').removeAttribute('href'); show('resultBox', false); message(''); }
+  function invalidate() { htmlURLs.forEach(function (url) { URL.revokeObjectURL(url); }); htmlURLs = []; el('htmlResultList').textContent = ''; el('htmlDownloadAll').removeAttribute('href'); show('htmlResults', false); if (resultURL) URL.revokeObjectURL(resultURL); resultURL = null; el('downloadBtn').removeAttribute('href'); show('resultBox', false); message(''); }
   function apiPath(name) { return 'word-api/' + name; }
   function api(method, name, data, callback, isConvert, binary) {
     var request = new XMLHttpRequest(); request.open(method, apiPath(name), true); request.timeout = isConvert ? 360000 : 8000;
@@ -39,10 +39,10 @@
   }
   function checkService() {
     if (serviceChecking) return;
-    serviceChecking = true; wordReady = false; text('wordServiceLabel', '正在检查 Word 转换服务…'); text('wordServiceHint', '支持 DOC、DOCX，转换完成后下载 PDF。'); update();
+    serviceChecking = true; wordReady = false; htmlReady = false; text('wordServiceLabel', '正在检查 Word 转换服务…'); text('wordServiceHint', '支持 DOC、DOCX，转换完成后下载 PDF。'); update();
     if (location.protocol === 'file:') { serviceChecking = false; text('wordServiceLabel', '当前为本地 HTML 文件'); text('wordServiceHint', '图片功能可以直接使用；Word 请通过部署好的内网网页访问。'); update(); return; }
     api('GET', 'status', null, function (error, data) {
-      serviceChecking = false; wordReady = !error && !!data.wordReady; directDownload = !error && !!data.directDownload;
+      serviceChecking = false; wordReady = !error && !!data.wordReady; directDownload = !error && !!data.directDownload; htmlReady = !error && !!data.htmlReady;
       text('wordServiceLabel', wordReady ? '' : 'Word 转换服务尚未就绪');
       text('wordServiceHint', wordReady ? '' : '转换暂不可用，请稍后重新检查。');
       el('wordNotice').className = 'notice' + (wordReady ? ' ready' : ''); update();
@@ -50,15 +50,15 @@
   }
   function update() {
     var list = groups[mode], isWord = mode === 'word';
-    text('count', String(list.length)); show('empty', !list.length); show('settings', !isWord); show('wordNotice', isWord && !wordReady && !serviceChecking);
+    text('count', String(list.length)); show('empty', !list.length); show('settings', !isWord && mode !== 'html'); show('htmlSettings', mode === 'html'); show('htmlNotice', mode === 'html' && !htmlReady && !serviceChecking); show('wordNotice', isWord && !wordReady && !serviceChecking);
     Array.prototype.forEach.call(document.querySelectorAll('.image-setting'), function (field) { field.hidden = mode === 'pdf'; });
     show('archiveInfo', mode === 'zip' && !!zipLabel); text('archiveInfo', zipLabel);
     el('clearBtn').disabled = busy || !list.length; el('sortBtn').disabled = busy || list.length < 2; show('sortBtn', !isWord);
-    el('chooseBtn').disabled = busy; el('convertBtn').disabled = busy || !list.length || (isWord && !wordReady);
-    ['zipTab','imagesTab','wordTab','pdfTab','paper','margin','outputName'].forEach(function (id) { el(id).disabled = busy; });
-    el('orientation').disabled = busy || el('paper').value === 'original'; el('retryService').disabled = busy || serviceChecking;
-    text('summary', list.length ? (isWord ? '已选择 1 个 Word 文档' : mode === 'pdf' ? list.length + ' 个 PDF · 共 ' + list.reduce(function (n, item) { return n + item.pages; }, 0) + ' 页' : '已排列 ' + list.length + ' 页') + ' · ' + sizeText(total(list)) : '等待添加文件');
-    text('summaryHint', isWord ? '确认文档后生成 PDF' : '按列表顺序生成 PDF');
+    el('chooseBtn').disabled = busy; el('convertBtn').disabled = busy || !list.length || (isWord && !wordReady) || (mode === 'html' && !htmlReady);
+    ['zipTab','imagesTab','wordTab','pdfTab','htmlTab','htmlPaper','htmlOrientation','htmlWidth','htmlWait','paper','margin','outputName'].forEach(function (id) { el(id).disabled = busy; });
+    el('orientation').disabled = busy || el('paper').value === 'original'; el('retryService').disabled = busy || serviceChecking; el('retryHTMLService').disabled = busy || serviceChecking; el('htmlOrientation').disabled = busy || el('htmlPaper').value === 'long';
+    text('summary', list.length ? (isWord ? '已选择 1 个 Word 文档' : mode === 'html' ? list.length + ' 个待处理文件' : mode === 'pdf' ? list.length + ' 个 PDF · 共 ' + list.reduce(function (n, item) { return n + item.pages; }, 0) + ' 页' : '已排列 ' + list.length + ' 页') + ' · ' + sizeText(total(list)) : '等待添加文件');
+    text('summaryHint', mode === 'html' ? '每个 HTML 生成同名 PDF' : isWord ? '确认文档后生成 PDF' : '按列表顺序生成 PDF');
     document.body.className = busy ? 'busy' : '';
   }
   function revokeItems(items) { items.forEach(function (item) { if (item.preview) URL.revokeObjectURL(item.preview); }); }
@@ -74,14 +74,14 @@
         var grip = document.createElement('span'); grip.className = 'grip'; grip.textContent = '⠿'; grip.setAttribute('aria-hidden', 'true'); row.appendChild(grip);
         var position = document.createElement('div'); position.className = 'page-index';
         var input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.max = String(groups[mode].length); input.value = String(index + 1); input.disabled = busy;
-        input.setAttribute('aria-label', '将 ' + item.name + (mode === 'pdf' ? ' 移到文件序号' : ' 移到页码'));
+        input.setAttribute('aria-label', '将 ' + item.name + ((mode === 'pdf' || mode === 'html') ? ' 移到文件序号' : ' 移到页码'));
         input.onchange = function () { var page = Math.floor(Number(input.value)); if (page >= 1 && page <= groups[mode].length) moveItem(index, page - 1); else input.value = String(index + 1); };
-        var caption = document.createElement('small'); caption.textContent = mode === 'pdf' ? '序号' : '页'; position.appendChild(input); position.appendChild(caption); row.appendChild(position);
+        var caption = document.createElement('small'); caption.textContent = (mode === 'pdf' || mode === 'html') ? '序号' : '页'; position.appendChild(input); position.appendChild(caption); row.appendChild(position);
       }
       var preview;
-      if (mode !== 'word' && mode !== 'pdf') { if (!item.preview) item.preview = URL.createObjectURL(item.file); preview = document.createElement('img'); preview.src = item.preview; preview.alt = ''; preview.className = 'thumb'; preview.loading = 'lazy'; preview.draggable = false;
+      if (mode !== 'word' && mode !== 'pdf' && mode !== 'html') { if (!item.preview) item.preview = URL.createObjectURL(item.file); preview = document.createElement('img'); preview.src = item.preview; preview.alt = ''; preview.className = 'thumb'; preview.loading = 'lazy'; preview.draggable = false;
         preview.onerror = function () { var fallback = document.createElement('span'); fallback.className = 'thumb doc-thumb'; fallback.textContent = '图片'; if (preview.parentNode) preview.parentNode.replaceChild(fallback, preview); };
-      } else { preview = document.createElement('span'); preview.className = 'thumb doc-thumb'; preview.textContent = mode === 'pdf' ? 'PDF' : 'W'; }
+      } else { preview = document.createElement('span'); preview.className = 'thumb doc-thumb'; preview.textContent = mode === 'html' ? (/\.(zip|rar|7z)$/i.test(item.name) ? 'ZIP' : 'HTML') : mode === 'pdf' ? 'PDF' : 'W'; }
       row.appendChild(preview);
       var details = document.createElement('div'); details.className = 'file-details'; var name = document.createElement('span'); name.className = 'file-name'; name.textContent = item.name; name.title = item.name;
       var size = document.createElement('span'); size.className = 'file-size'; size.textContent = sizeText(item.file.size) + (mode === 'pdf' ? ' · ' + item.pages + ' 页' : ''); details.appendChild(name); details.appendChild(size); row.appendChild(details);
@@ -100,6 +100,18 @@
   function setBusy(value, label) { busy = value; show('progressBox', value); if (value) { text('progressText', label); el('progress').value = 0; } render(); }
   async function receiveFiles(files) {
     if (busy || !files || !files.length) return;
+    if (mode === 'html') {
+      var incoming = Array.prototype.map.call(files, function (file) { return { name: file.name, file: file }; });
+      var all = groups.html.concat(incoming), seen = {};
+      if (all.length > 50 || total(all) > core.maxTotal) { message('一次最多选择 50 个文件，总计不超过 200 MB'); return; }
+      for (var i = 0; i < all.length; i++) {
+        var item = all[i], zipFile = /\.(zip|rar|7z)$/i.test(item.name);
+        if (!/\.(html?|zip|rar|7z)$/i.test(item.name) || !item.file.size || item.file.size > (zipFile ? core.maxTotal : core.maxFile)) { message('请选择非空 HTML / HTM（单个 50 MB）或资源压缩包（200 MB）'); return; }
+        var key = '$' + (zipFile ? item.name : item.name.replace(/\.html?$/i, '.pdf')).toLowerCase();
+        if (seen[key]) { message('有重复文件或同名 PDF，请先修改 HTML 文件名'); return; } seen[key] = true;
+      }
+      groups.html = all; invalidate(); render(); return;
+    }
     if (mode === 'zip') {
       if (files.length !== 1 || !/\.(zip|rar|7z)$/i.test(files[0].name)) { message('请选择一个 ZIP、RAR 或 7Z 压缩包。'); return; }
       if (files[0].size > core.maxTotal) { message('压缩包不能超过 200 MB'); return; }
@@ -154,7 +166,7 @@
   }
   function setMode(value) {
     if (busy) return; names[mode] = el('outputName').value; mode = value; invalidate();
-    ['zip','images','word','pdf'].forEach(function (name) { el(name + 'Tab').className = 'tab' + (name === mode ? ' active' : ''); el(name + 'Tab').setAttribute('aria-pressed', String(name === mode)); });
+    ['zip','images','word','pdf','html'].forEach(function (name) { el(name + 'Tab').className = 'tab' + (name === mode ? ' active' : ''); el(name + 'Tab').setAttribute('aria-pressed', String(name === mode)); });
     var zip = mode === 'zip', word = mode === 'word', pdf = mode === 'pdf';
     text('listTitleText', word ? '确认待转换文档' : pdf ? '确认 PDF 文件顺序' : '确认 PDF 页面顺序');
     text('stepTitle', zip ? '导入一个压缩包' : word ? '选择一个 Word 文档' : pdf ? '添加需要合并的 PDF' : '添加需要合并的图片');
@@ -166,15 +178,56 @@
     text('listHint', word ? '确认文档后点击生成，完成后下载对应 PDF。' : pdf ? '从上到下依次拼接整份 PDF，可拖动、上下移动或直接改文件序号。' : '从上到下依次为第 1、2、3… 页，可拖动、上下移动或直接改页码。');
     text('formatNote', word ? '不支持密码保护文档；复杂排版及缺失字体可能影响转换结果。' : pdf ? '不支持加密 PDF；可填写表单、数字签名请先打印为普通 PDF。合并不保留原书签和附件。' : '一张图片一页，保持比例；透明背景转为白色；GIF 仅导出一帧，最长边超过 4000 像素会适当缩小。');
     el('fileInput').accept = zip ? '.zip,.rar,.7z' : word ? '.doc,.docx' : pdf ? '.pdf' : '.jpg,.jpeg,.png,.webp,.bmp,.gif'; el('fileInput').multiple = mode === 'images' || pdf; el('fileInput').value = '';
-    el('outputName').value = names[mode] || '图片合并'; render(); if (word) checkService();
+    if (mode === 'html') {
+      text('stepTitle', '选择多个 HTML 文件'); text('stepHint', '每个 HTML 分别转换为同名 PDF，可一次处理整批文件。');
+      text('dropTitle', '将多个 HTML 或资源压缩包 拖放到这里'); text('dropHint', '引用了本地 CSS、图片、字体时，请保持相对路径一起打包为 ZIP、RAR 或 7Z');
+      text('chooseBtn', '选择 HTML / 压缩包'); text('limits', 'HTML / HTM · 单个 50 MB · 最多 50 个页面 / 200 MB');
+      text('listTitleText', '确认批量转换文件'); text('listHint', '逐份转换，名称保持不变；压缩包内的每个 HTML 也分别生成 PDF。');
+      text('formatNote', '默认 A4 分页并保留网页样式；长页最多 18000 像素。网页所需资源和字体请内嵌或随压缩包提供，不支持需登录的网页、外部资源及 iframe。');
+      el('fileInput').accept = '.html,.htm,.zip,.rar,.7z'; el('fileInput').multiple = true;
+    }
+    text('convertBtn', mode === 'html' ? '批量生成 PDF →' : '生成 PDF →');
+    el('outputName').value = names[mode] || '图片合并'; render(); if (word || mode === 'html') checkService();
   }
   function outputName() { var name = el('outputName').value.trim().replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); return (name || (mode === 'pdf' ? 'PDF合并' : '图片合并')) + '.pdf'; }
   function result(name, href, remote) { text('resultName', name); el('downloadBtn').href = href; el('downloadBtn').download = name; text('resultHint', remote ? '请在 60 分钟内下载，服务器会自动清理过期文件。' : 'PDF 已保存在当前页面，请及时下载；刷新页面后需重新生成。'); show('resultBox', true); el('downloadBtn').focus(); }
+  async function convertHTMLBatch() {
+    var width = Number(el('htmlWidth').value);
+    if (!Number.isInteger(width) || width < 600 || width > 2400) throw new Error('网页宽度请输入 600–2400 之间的整数');
+    var data = new FormData(); data.append('options', JSON.stringify({ paper: el('htmlPaper').value, width: width, landscape: el('htmlOrientation').value === 'landscape', waitMS: Number(el('htmlWait').value) }));
+    groups.html.forEach(function (item) { data.append('files', item.file, item.name); });
+    var blob = await new Promise(function (resolve, reject) { xhr = api('POST', 'html', data, function (error, value) { xhr = null; if (error) reject(error); else resolve(value); }, true, 'zip'); });
+    if (signal.cancelled) throw new Error('已取消');
+    var zip = await JSZip.loadAsync(blob), manifest = zip.file('转换结果.json');
+    if (!manifest) throw new Error('转换结果缺少清单，请重试');
+    var report = JSON.parse(await manifest.async('string'));
+    if (!Array.isArray(report.results) || !report.results.length || report.results.length > 50) throw new Error('转换清单无效');
+    var successes = 0, rows = document.createDocumentFragment();
+    for (var i = 0; i < report.results.length; i++) {
+      if (signal.cancelled) throw new Error('已取消');
+      var item = report.results[i], row = document.createElement('li'), detail = document.createElement('div'), title = document.createElement('strong'), status = document.createElement('small');
+      title.textContent = item.name; detail.appendChild(title); detail.appendChild(status); row.appendChild(detail);
+      if (item.output && !item.error) {
+        var pdf = zip.file(item.output); if (!pdf) throw new Error('未找到对应 PDF，请重试');
+        var bytes = await pdf.async('uint8array'); if (bytes.length > core.maxFile || String.fromCharCode.apply(null, bytes.subarray(0, 5)) !== '%PDF-') throw new Error('PDF 内容无效');
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); htmlURLs.push(url);
+        var link = document.createElement('a'); link.href = url; link.download = item.output; link.className = 'text-button'; link.textContent = '下载 PDF'; link.setAttribute('aria-label', '下载 ' + item.output); row.appendChild(link);
+        status.textContent = item.output + ' · ' + sizeText(bytes.length); successes++;
+      } else { row.className = 'batch-error'; status.textContent = item.error || '转换失败'; }
+      rows.appendChild(row);
+    }
+    if (signal.cancelled) throw new Error('已取消');
+    el('htmlResultList').appendChild(rows); text('htmlResultSummary', '已生成 ' + successes + ' / ' + report.results.length + ' 个 PDF');
+    show('htmlDownloadAll', successes > 0);
+    if (successes) { var allURL = URL.createObjectURL(blob); htmlURLs.push(allURL); el('htmlDownloadAll').href = allURL; el('htmlDownloadAll').download = 'HTML转换结果.zip'; }
+    show('htmlResults', true);
+    if (successes < report.results.length) message('部分文件未转换，请查看下方原因。成功的 PDF 可以照常下载。', true);
+  }
   async function convert() {
-    if (busy || !groups[mode].length || mode === 'word' && !wordReady) return;
+    if (busy || !groups[mode].length || (mode === 'word' && !wordReady) || (mode === 'html' && !htmlReady)) return;
     invalidate(); signal = { cancelled: false }; setBusy(true, '准备生成 PDF…');
     try {
-      if (mode === 'word') {
+      if (mode === 'html') { await convertHTMLBatch(); } else if (mode === 'word') {
         var data = new FormData(); data.append('kind', 'word'); data.append('files', groups.word[0].file, groups.word[0].name);
         var metadata = await new Promise(function (resolve, reject) { xhr = api('POST', directDownload ? 'render' : 'convert', data, function (error, value) { xhr = null; if (error) reject(error); else resolve(value); }, true, directDownload); });
         if (signal.cancelled) throw new Error('已取消');
@@ -193,14 +246,14 @@
     } catch (error) { message(signal.cancelled ? '已取消处理，文件列表已保留。' : error.message, signal.cancelled); }
     finally { setBusy(false); }
   }
-  ['zip','images','word','pdf'].forEach(function (name) { el(name + 'Tab').onclick = function () { setMode(name); }; });
+  ['zip','images','word','pdf','html'].forEach(function (name) { el(name + 'Tab').onclick = function () { setMode(name); }; });
   el('chooseBtn').onclick = function () { el('fileInput').click(); };
   el('fileInput').onchange = function () { var files = this.files; receiveFiles(files); this.value = ''; };
   el('clearBtn').onclick = function () { revokeItems(groups[mode]); groups[mode] = []; if (mode === 'zip') zipLabel = ''; invalidate(); render(); };
   el('sortBtn').onclick = function () { groups[mode].sort(function (a, b) { return core.naturalCompare(a.name, b.name); }); invalidate(); render(); };
-  ['paper','orientation','margin','outputName'].forEach(function (id) { el(id).onchange = function () { invalidate(); update(); }; });
+  ['paper','orientation','margin','outputName','htmlPaper','htmlOrientation','htmlWidth','htmlWait'].forEach(function (id) { el(id).onchange = function () { invalidate(); update(); }; });
   el('convertBtn').onclick = convert;
-  el('retryService').onclick = checkService;
+  el('retryService').onclick = checkService; el('retryHTMLService').onclick = checkService;
   el('cancelBtn').onclick = function () { signal.cancelled = true; if (signal.abort) signal.abort(); if (xhr) xhr.abort(); text('progressText', '正在取消…'); };
   var drop = el('dropzone');
   ['dragenter','dragover'].forEach(function (event) { drop.addEventListener(event, function (e) { e.preventDefault(); if (!busy && dragIndex < 0) drop.classList.add('over'); }); });

@@ -51,6 +51,10 @@ def build(arch, reuse_runtime=None):
     metadata = json.loads(manifest_file.read_text(encoding='utf-8'))
     if sha(runtime) != metadata['runtime_sha256']:
         raise ValueError('Offline runtime source hash mismatch')
+    browser_archive = PROJECT/'制作资料/HTML引擎离线依赖'/('chromium-'+arch+'.tar.gz')
+    browser_manifest = PROJECT/'源码/third_party/chromium'/(arch+'.json')
+    browser_meta = json.loads(browser_manifest.read_text(encoding='utf-8'))
+    assert sha(browser_archive) == browser_meta['sha256']
     binary = WORK / 'bin' / ('pdf-tool-linux-' + arch)
     header = binary.read_bytes()[:64]
     if header[:4] != b'\x7fELF' or int.from_bytes(header[18:20], 'little') != {'amd64':62, 'arm64':183}[arch]:
@@ -59,6 +63,7 @@ def build(arch, reuse_runtime=None):
     if reuse_runtime is not None:
         prior = json.loads(reuse_runtime.with_name('build-result.json').read_text(encoding='utf-8'))
         assert prior['architecture'] == arch
+        assert prior['html_runtime_sha256'] == browser_meta['sha256']
         assert 'sha256:' + sha(reuse_runtime) == prior['diff_ids'][0]
         if reuse_runtime.resolve() != base.resolve():
             shutil.copyfile(reuse_runtime, base)
@@ -95,6 +100,23 @@ def build(arch, reuse_runtime=None):
             for key, member in sorted(final.items(), key=lambda pair: pair[1].offset):
                 member.name = key
                 target.addfile(member, source.extractfile(member) if member.isfile() else None)
+    if reuse_runtime is None:
+        overlay = root/'html-runtime.tar'
+        with gzip.open(browser_archive,'rb') as src, overlay.open('wb') as dst:
+            shutil.copyfileobj(src,dst,1024*1024)
+        combined = root/'combined-runtime.tar'
+        with tarfile.open(base,'r:') as old, tarfile.open(overlay,'r:') as browser, tarfile.open(combined,'w',format=tarfile.PAX_FORMAT) as target:
+            final = {}
+            for source in [old,browser]:
+                for member in source:
+                    key=member.name.removeprefix('./').rstrip('/')
+                    if key and key != '.': final[key]=(source,member)
+            for source in [old,browser]:
+                for key,(owner,member) in sorted(final.items(), key=lambda pair:pair[1][1].offset):
+                    if owner is source:
+                        member.name=key
+                        target.addfile(member,source.extractfile(member) if member.isfile() else None)
+        combined.replace(base)
     base_sha = sha(base)
     app = root / 'application-layer.tar'
     with tarfile.open(app, 'w', format=tarfile.PAX_FORMAT) as tar:
@@ -111,6 +133,9 @@ def build(arch, reuse_runtime=None):
         add_path(tar, 'opt/pdf-tool/licenses/x-image-LICENSE.txt', PROJECT/'源码/vendor/golang.org/x/image/LICENSE')
         add_path(tar, 'opt/pdf-tool/licenses/JSZIP-LICENSE.txt', PROJECT/'html/网站文件/assets/JSZIP-LICENSE.txt')
         add_path(tar, 'opt/pdf-tool/licenses/PDF-LIB-LICENSE.txt', PROJECT/'html/网站文件/assets/PDF-LIB-LICENSE.txt')
+        add_path(tar, 'opt/pdf-tool/licenses/websocket-LICENSE.txt', PROJECT/'源码/vendor/github.com/gorilla/websocket/LICENSE')
+        add_path(tar, 'opt/pdf-tool/licenses/x-text-LICENSE.txt', PROJECT/'源码/vendor/golang.org/x/text/LICENSE')
+        add_path(tar, 'opt/pdf-tool/html-runtime-manifest.json', browser_manifest)
         add_path(tar, 'opt/pdf-tool/runtime-manifest.json', manifest_file)
         add_bytes(tar, 'opt/pdf-tool/IMAGE-INFO.txt', (
             'PDF converter '+VERSION+'\nLinux '+arch+
@@ -127,7 +152,7 @@ def build(arch, reuse_runtime=None):
                 'PDF_HOST_OS=Offline container', 'PDF_HOST_ARCH='+arch,
                 'PDF_ENGINE_VARIANT=LibreOffice',
             ],
-            'Entrypoint': ['/opt/pdf-tool/pdf-tool'],
+            'Entrypoint': ['/usr/bin/tini','--','/opt/pdf-tool/pdf-tool'],
             'Cmd': ['--standalone','--listen','0.0.0.0:8080','--office','/usr/lib/libreoffice/program/oosplash'],
             'ExposedPorts': {'8080/tcp': {}}, 'StopSignal': 'SIGTERM',
             'Labels': {
@@ -136,7 +161,7 @@ def build(arch, reuse_runtime=None):
                 'org.opencontainers.image.created': CREATED,
                 'com.pdf-tool.build-time': BUILD_TIME,
                 'org.opencontainers.image.source': 'https://github.com/weiliang-muxue/pdf-converter',
-                'org.opencontainers.image.description': 'Offline PDF merge, ZIP, RAR, 7Z, images and Word to PDF. No Nginx dependency.',
+                'org.opencontainers.image.description': 'Offline HTML batch, PDF merge, ZIP, RAR, 7Z, images and Word to PDF. No Nginx dependency.',
             },
         },
         'rootfs': {'type': 'layers', 'diff_ids': ['sha256:'+base_sha, 'sha256:'+app_sha]},
@@ -167,7 +192,7 @@ def build(arch, reuse_runtime=None):
     archive.with_name(archive.name+'.sha256').write_text(digest+'  '+archive.name+'\n',encoding='ascii')
     result = {'architecture':arch, 'tag':image_tag, 'image_id':'sha256:'+config_sha,
               'bytes':archive.stat().st_size,'sha256':digest, 'archive':archive.name,
-              'runtime_sha256':metadata['runtime_sha256'], 'binary_sha256':sha(binary),
+              'runtime_sha256':metadata['runtime_sha256'], 'html_runtime_sha256':browser_meta['sha256'], 'binary_sha256':sha(binary),
               'diff_ids':config['rootfs']['diff_ids']}
     (root/'build-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     # A conventional offline Dockerfile is retained with its exact build context.
@@ -175,7 +200,7 @@ def build(arch, reuse_runtime=None):
         'FROM scratch\nADD runtime-layer.tar /\nADD application-layer.tar /\n'
         'ENV PATH=/usr/bin:/bin HOME=/tmp TMPDIR=/tmp LANG=C.UTF-8 XDG_CACHE_HOME=/tmp/.cache SAL_USE_VCLPLUGIN=svp\n'
         'USER 65534:65534\nWORKDIR /tmp\nEXPOSE 8080\nSTOPSIGNAL SIGTERM\n'
-        'ENTRYPOINT ["/opt/pdf-tool/pdf-tool"]\n'
+        'ENTRYPOINT ["/usr/bin/tini","--","/opt/pdf-tool/pdf-tool"]\n'
         'CMD ["--standalone","--listen","0.0.0.0:8080","--office","/usr/lib/libreoffice/program/oosplash"]\n',
         encoding='utf-8')
     print(json.dumps(result,ensure_ascii=False),flush=True)

@@ -72,6 +72,9 @@ func runArchive(ctx context.Context, dir string, out io.Writer, limit int64, arg
 	return limit - writer.left, err
 }
 func parseArchiveList(data []byte) ([]archiveEntry, error) {
+	return parseArchiveListMode(data, false)
+}
+func parseArchiveListMode(data []byte, allAssets bool) ([]archiveEntry, error) {
 	bad := errors.New("压缩包目录无效、含不安全路径或不支持的文件类型")
 	text := strings.ReplaceAll(string(data), "\r\n", "\n")
 	blocks := strings.Split(strings.Trim(text, "\n"), "\n\n")
@@ -124,22 +127,31 @@ func parseArchiveList(data []byte) ([]archiveEntry, error) {
 		if strings.HasPrefix(normalized, "__MACOSX/") || strings.HasPrefix(path.Base(normalized), "._") {
 			continue
 		}
-		switch ext {
-		case ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif":
-		default:
-			continue
+		if !allAssets {
+			switch ext {
+			case ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif":
+			default:
+				continue
+			}
 		}
 		size, err := strconv.ParseInt(fields["Size"], 10, 64)
-		if err != nil || size <= 0 || size > 50<<20 {
-			return nil, errors.New("压缩包中单张图片必须大于 0 且不超过 50 MB")
+		if err != nil || size < 0 || (!allAssets && size == 0) || size > 50<<20 {
+			return nil, errors.New("压缩包文件大小无效，单个文件不能超过 50 MB")
 		}
 		total += size
-		if total > maxUpload || len(items) >= 200 {
-			return nil, errors.New("解压后最多 200 张图片、合计 200 MB")
+		limit := 200
+		if allAssets {
+			limit = 2000
+		}
+		if total > maxUpload || len(items) >= limit {
+			return nil, fmt.Errorf("解压后最多 %d 个文件、合计 200 MB", limit)
 		}
 		items = append(items, archiveEntry{name: name, size: size})
 	}
 	if len(items) == 0 {
+		if allAssets {
+			return nil, errors.New("压缩包没有可读取的文件")
+		}
 		return nil, errors.New("压缩包中没有支持的图片")
 	}
 	return items, nil

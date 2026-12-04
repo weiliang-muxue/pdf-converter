@@ -1,0 +1,15 @@
+{
+  "scope": "Local Windows server with Edge renderer and bundled 7-Zip; Linux image acceptance pending",
+  "archives": [
+    "ZIP",
+    "RAR4",
+    "RAR5",
+    "7Z"
+  ],
+  "html_per_archive": 2,
+  "same_name_pdfs": [
+    "archive.pdf",
+    "extra.pdf"
+  ],
+  "passed": true
+}

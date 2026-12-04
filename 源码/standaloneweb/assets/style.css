@@ -4,3 +4,8 @@
 /* Four clear modes, with two columns on narrow screens. */
 .tab{min-width:0}.tab small{white-space:normal}.doc-thumb{font-size:13px}
 @media(max-width:680px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab{margin:0;min-height:84px}.row-actions button{min-width:36px;min-height:44px}}
+
+/* Batch HTML conversion shares the existing layout and controls. */
+.tabs{flex-wrap:wrap}.tab{padding:13px 12px}.tab>svg{width:23px;margin-right:8px}.tab span{font-size:14px}.html-results{margin:18px 0;padding:16px;border:1px solid #dce4ef;border-radius:9px;background:#f8fbff}.batch-heading{display:flex;gap:16px;align-items:center;justify-content:space-between}.html-results ol{list-style:none;padding:0;margin:12px 0 0;max-height:420px;overflow:auto}.html-results li{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid #e0e7f0}.html-results li>div{flex:1;min-width:0;overflow-wrap:anywhere}.html-results strong,.html-results small{display:block}.html-results small{color:#61728c}.html-results a{flex-shrink:0}.html-results .batch-error small{color:#a23548}.html-settings input,.html-settings select{min-height:44px}
+@media(max-width:900px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tab{margin:0}}
+@media(max-width:680px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.html-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.batch-heading{align-items:flex-start;flex-direction:column}.html-results li{gap:8px}.html-results .text-button{padding:7px}}

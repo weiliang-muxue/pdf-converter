@@ -1,20 +1,26 @@
-PDF 文件工坊 K8S 镜像 v1.3.0
+PDF 文件工坊 K8S 镜像 v1.4.0
 
-新增多个 PDF 合并：拖动、上下移动、填写文件序号、按数字名称排序；保留原文档内部页序、页面尺寸、旋转及文字。
+新增 HTML 批量转 PDF：多选 HTML/HTM，或上传 ZIP、RAR4/RAR5、7Z 中的多个 HTML，每份生成同名 PDF。
+默认 A4 分页，可选横向或网页长页；保留网页 CSS、背景颜色、图片、矢量图和可选取文字。
+CSS、图片、字体、脚本必须内嵌或按相对目录结构随压缩包提供；不联网补下载页面资源。
+可单独下载 PDF 或打包下载 ZIP（含转换结果清单）；单份失败不影响其他结果，不自动保存到用户电脑。
+同名输出会拒绝并提示改名，避免覆盖。
+
+保留多个 PDF 合并：拖动、上下移动、填写文件序号、按数字名称排序；保留原文档内部页序、页面尺寸、旋转及文字。
 保留 ZIP、RAR（RAR4/RAR5）、7Z 图片导入、多图排序及 DOC/DOCX 转 PDF。
 移除 Word 正常就绪提示；镜像名按“word-pdf-时间-实际架构别名-版本号”命名，默认标签为 latest。
 移除页面部署标签、英文标语、装饰编号和底部处理说明。
-镜像内置网页、Go 程序、LibreOffice、中文字体、7-Zip 26.06、pdf-lib 1.17.1 和运行库。
+镜像内置网页、Go 程序、LibreOffice、中文字体、7-Zip 26.06、pdf-lib 1.17.1 、Chromium headless shell、tini 和运行库。
 部署和运行时无需联网安装依赖，不需要宿主机 Nginx。
 
-本批镜像时间：20261201084844（北京时间，14 位年月日时分秒）。
+本批镜像时间：20261204183446（北京时间，14 位年月日时分秒）。
 按实际运行 Pod 的服务器 CPU 选择，不按访问网页的电脑系统选择：
-- x86_64 / Intel / AMD：word-pdf-20261201084844-amd-1.3.0.tar.gz
-  docker load -i word-pdf-20261201084844-amd-1.3.0.tar.gz
-  预期输出：Loaded image: word-pdf-20261201084844-amd-1.3.0:latest
-- aarch64 / 鲲鹏 / 飞腾：word-pdf-20261201084844-arm64-1.3.0.tar.gz
-  docker load -i word-pdf-20261201084844-arm64-1.3.0.tar.gz
-  预期输出：Loaded image: word-pdf-20261201084844-arm64-1.3.0:latest
+- x86_64 / Intel / AMD：word-pdf-20261204183446-amd-1.4.0.tar.gz
+  docker load -i word-pdf-20261204183446-amd-1.4.0.tar.gz
+  预期输出：Loaded image: word-pdf-20261204183446-amd-1.4.0:latest
+- aarch64 / 鲲鹏 / 飞腾：word-pdf-20261204183446-arm64-1.4.0.tar.gz
+  docker load -i word-pdf-20261204183446-arm64-1.4.0.tar.gz
+  预期输出：Loaded image: word-pdf-20261204183446-arm64-1.4.0:latest
 两份镜像功能相同，内部程序和解压引擎均匹配各自 CPU 架构。
 本批不含龙芯容器镜像，不能把 amd64 或 arm64 镜像部署到 LoongArch 节点。
 同名 .sha256 文件用于校验。
@@ -31,14 +37,19 @@ Win7、Win10、信创电脑使用兼容的 Chrome、Edge 或 Firefox 访问相�
 运行依赖全部在镜像内，扩容 Pod 不需要往对应 ECS 目录上传文件。
 /tmp 使用容器自身可写层，不启用 readOnlyRootFilesystem。
 SLB/K8S 负责流量分发，程序不做轮询。
-Word PDF 在同一次 POST 响应中直接返回浏览器，不产生后续 Pod 下载地址。
+Word PDF 和 HTML 批量 PDF ZIP 在同一次 POST 响应中直接返回浏览器，不产生后续 Pod 下载地址。
 RAR/7Z 在单次请求内解压并返回图片，接下来在浏览器中排序和生成 PDF。
-PDF 合并、ZIP 和直接选择的图片在浏览器处理，不上传 PDF 合并文件。
+PDF 合并、图片 ZIP 和直接选择的图片在浏览器处理，不上传 PDF 合并文件。
 每个请求完成、失败或取消后清理临时文件；不保留上传文件、PDF、转换历史。
 已返回浏览器的结果不依赖原 Pod；强制终止正在执行的请求时仍需重试。
-每个 Pod 同时执行一个 Word/压缩包任务，繁忙时提示稍后重试。
+每个 Pod 同时执行一个 Word/HTML/压缩包任务，繁忙时提示稍后重试。
 
 文件限制
+HTML：最多 50 个页面，总输入及解压资源分别限 200 MB；HTML/单个资源/PDF 最大 50 MB，PDF 总计 200 MB。
+HTML 单页转换限 45 秒，整批限 5 分钟；大量或复杂页面建议分批。
+页面宽度可设 600–2400 像素，默认 1280；长页最多 18000 像素。
+不支持 iframe、嵌入对象、需登录的网站、外部网络资源；缺资源/脚本异常会逐项提示。
+缺失字体会发生字体替代，请随 HTML 提供原字体。A4 会缩放并分页，无法保证所有特殊网页像素级一致。
 PDF 合并：最多 200 个文件、总计 200 MB、总计 1000 页，单个最大 50 MB；支持取消。
 不支持加密 PDF；含可填写表单、数字签名的文件请先打印为普通 PDF；不保留原书签、附件。
 压缩包不超过 200 MB，解压后最多 200 张、总计 200 MB，单张不超过 50 MB。
@@ -49,18 +60,15 @@ Word 单个 DOC/DOCX 不超过 50 MB；复杂版式和缺失字体可能影响�
 K8S 参数
 livenessProbe: GET /healthz，端口 8080。
 startupProbe / readinessProbe: GET /readyz，端口 8080。
-启动先真实转换测试 Word；建议启动探针窗口 180 秒。
+启动先真实转换测试 HTML 和 Word；建议启动探针窗口 180 秒。
 terminationGracePeriodSeconds 建议 400；代理/SLB 请求超时建议至少 360 秒。
 SIGTERM 后停止就绪，留 5 秒传播窗口，最多等待在途请求 360 秒。
 默认 UID/GID 65534，不需要 privileged、Docker socket 或附加 capability。
-解压子进程设有时间、输出和内存上限；临时可写层需预留足够空间。
+解压子进程设有时间、输出和内存上限；临时可写层建议至少预留 3 GiB；建议每 Pod 1 CPU、2 GiB 内存，复杂页面按实际负载调整。
+Chromium 使用独立临时配置，取消时终止进程组，tini 回收子进程；无需额外 /dev/shm 挂载。
 
 源码与其他交付
 代码仓库：https://github.com/weiliang-muxue/pdf-converter
-EXE 和 Nginx 既有离线包保留在 v1.1.2 Release，本次 v1.3.0 更新容器镜像。
-新版网页源码 RAR/7Z 入口需要配套新版解压接口，不能仅替换旧 Nginx 包的 HTML。
-最终验收已通过：两种架构各 100 次压缩包请求，真实 DOC/DOCX、取消及临时文件清理，禁网、非 root、零外部挂载。
-完整 Chrome 网页验证通过：PDF 合并、排序、异常文档拒绝、取消重试、Word 就绪提示隐藏及下载。
-独立 PDF 校验通过：页序、文字、页面尺寸、旋转及裁剪范围。
-实际 docker load 输出已确认，与上述两种架构镜像名一致。
-验收记录：https://github.com/weiliang-muxue/pdf-converter/actions/runs/46557249008
+EXE 和 Nginx 既有离线包保留在 v1.1.2 Release，本次 v1.4.0 更新容器镜像。
+新版网页源码 HTML 和 RAR/7Z 入口需要配套新版转换接口，不能仅替换旧 Nginx 包的 HTML。
+本版本待 Linux 原生镜像与真实浏览器验收通过后发布为稳定版本。

@@ -234,7 +234,8 @@ func main() {
 	s, b = get("/word-api/status")
 	var status map[string]interface{}
 	json.Unmarshal(b, &status)
-	must(s == 200 && status["wordReady"] == true && status["directDownload"] == true, "status mismatch")
+	must(s == 200 && status["wordReady"] == true && status["htmlReady"] == true && status["directDownload"] == true, "status mismatch")
+	htmlChecks()
 	for iteration := 0; iteration < 20; iteration++ {
 		archiveChecks()
 	}
@@ -317,7 +318,7 @@ func main() {
 	}
 	s, _ = get("/healthz")
 	must(s == 200, "liveness failed")
-	result := map[string]interface{}{"archive_cancel_cleanup": true, "archive_requests": 100, "archives_zip_rar4_rar5_7z": true, "pdf_bytes": len(pdf), "direct_response": true, "legacy_doc": true, "temporary_files_cleaned": true, "cancel_cleanup": true, "offline_container": true, "version": status["version"], "architecture": status["architecture"]}
+	result := map[string]interface{}{"html_batch": true, "html_archives_zip_rar4_rar5_7z": true, "html_partial_failure": true, "html_cancel_cleanup": true, "html_offline": true, "archive_cancel_cleanup": true, "archive_requests": 100, "archives_zip_rar4_rar5_7z": true, "pdf_bytes": len(pdf), "direct_response": true, "legacy_doc": true, "temporary_files_cleaned": true, "cancel_cleanup": true, "offline_container": true, "version": status["version"], "architecture": status["architecture"]}
 	text, _ := json.Marshal(result)
 	fmt.Println("PASS:", string(text))
 }

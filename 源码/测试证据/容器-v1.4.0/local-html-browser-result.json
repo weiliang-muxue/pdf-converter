@@ -1,0 +1,82 @@
+{
+  "checks": [
+    "multiple HTMLs yield separate PDFs with unchanged basenames and A4 default",
+    "one broken HTML does not discard other successful PDFs",
+    "colliding output names are rejected",
+    "html.zip retains bundled CSS, SVG, scripts and relative paths",
+    "html-rar4.rar retains bundled CSS, SVG, scripts and relative paths",
+    "html-rar5.rar retains bundled CSS, SVG, scripts and relative paths",
+    "html.7z retains bundled CSS, SVG, scripts and relative paths",
+    "optional original-width long page",
+    "downloads work with the service unreachable after conversion",
+    "mobile layout has no horizontal overflow"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/assets/style.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/assets/jszip.min.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/assets/core.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/assets/pdf-merge.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/assets/app.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/word-api/status"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/word-api/status"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18894/word-api/status"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18894/word-api/html"
+    }
+  ],
+  "scope": "Local Windows Edge; final Linux container verification pending"
+}

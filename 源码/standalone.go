@@ -44,13 +44,14 @@ func (a *application) standaloneHandler() http.Handler {
 		a.mu.Lock()
 		draining := a.draining
 		a.mu.Unlock()
-		if draining || !a.wordReady() {
-			fail(w, 503, "Word 引擎正在初始化、初始化失败或服务正在退出")
+		if draining || !a.wordReady() || !a.htmlReady() {
+			fail(w, 503, "转换引擎正在初始化、初始化失败或服务正在退出")
 			return
 		}
 		writeJSON(w, 200, map[string]string{"status": "ready"})
 	})
 	mux.HandleFunc("/word-api/status", a.sameOrigin(a.status))
+	mux.HandleFunc("/word-api/html", a.sameOrigin(a.convertHTML))
 	mux.HandleFunc("/word-api/archive", a.sameOrigin(a.importArchive))
 	mux.HandleFunc("/word-api/render", a.sameOrigin(func(w http.ResponseWriter, r *http.Request) {
 		if !a.wordReady() {
@@ -138,15 +139,22 @@ func writeProbeWord(path string) error {
 }
 
 func (a *application) initializeStandalone(ctx context.Context) {
-	err := a.probeOffice(ctx)
-	if err != nil {
-		log.Printf("Word startup conversion failed: %v", err)
-		return
+	if err := a.probeHTML(ctx); err != nil {
+		log.Printf("HTML startup conversion failed: %v", err)
+	} else {
+		a.mu.Lock()
+		a.htmlInitialized = true
+		a.mu.Unlock()
+		log.Print("HTML startup conversion passed")
 	}
-	a.mu.Lock()
-	a.standaloneReady = true
-	a.mu.Unlock()
-	log.Print("Word startup conversion passed; ready on /readyz")
+	if err := a.probeOffice(ctx); err != nil {
+		log.Printf("Word startup conversion failed: %v", err)
+	} else {
+		a.mu.Lock()
+		a.standaloneReady = true
+		a.mu.Unlock()
+		log.Print("Word startup conversion passed")
+	}
 }
 
 func (a *application) probeOffice(ctx context.Context) error {

@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "中文报告.pdf: paper dimensions and selectable text",
+    "中文报告.pdf: rendered background colors and two-column grid",
+    "second.pdf: paper dimensions and selectable text",
+    "html.zip.pdf: paper dimensions and selectable text",
+    "html.zip.pdf: rendered background colors and two-column grid",
+    "html-rar4.rar.pdf: paper dimensions and selectable text",
+    "html-rar4.rar.pdf: rendered background colors and two-column grid",
+    "html-rar5.rar.pdf: paper dimensions and selectable text",
+    "html-rar5.rar.pdf: rendered background colors and two-column grid",
+    "html.7z.pdf: paper dimensions and selectable text",
+    "html.7z.pdf: rendered background colors and two-column grid",
+    "HTML长页.pdf: paper dimensions and selectable text",
+    "离线再次下载.pdf: paper dimensions and selectable text"
+  ],
+  "passed": true,
+  "scope": "Local Windows Edge; final Linux container verification pending"
+}

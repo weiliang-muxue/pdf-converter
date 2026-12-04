@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="pdf-tool" content="offline-v1"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer"><meta name="description" content="PDF 工具：ZIP、RAR、7Z 图片按数字排序、多图自由排序、Word 转 PDF、多 PDF 合并。"><title>PDF 文件工坊</title><style>
+<head><meta charset="utf-8"><meta name="pdf-tool" content="offline-v1"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer"><meta name="description" content="PDF 工具：ZIP、RAR、7Z 图片按数字排序、多图自由排序、Word 转 PDF、多 PDF 合并、批量 HTML 转 PDF。"><title>PDF 文件工坊</title><style>
 *{box-sizing:border-box}html{background:#f3f6fa}body{margin:0;color:#1c2d45;font:14px/1.65 "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif}button,input,select{font:inherit}button,a,select{touch-action:manipulation}button,a{cursor:pointer}button{border:0}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus,select:focus{outline:3px solid #91b7ff;outline-offset:3px}[hidden]{display:none!important}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.svg-defs{position:absolute;width:0;height:0;overflow:hidden}header{height:88px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e0e7f0}.brand{display:flex;align-items:center;color:#1c2d45;text-decoration:none;font-size:21px;font-weight:700;letter-spacing:.5px}.brand-mark{display:flex;align-items:center;justify-content:center;width:43px;height:48px;background:#2563eb;color:white;border-radius:11px;margin-right:13px}.brand small{display:block;font-size:10px;font-weight:400;letter-spacing:2px;color:#6d7c91}.offline-badge{color:#466652;background:#f1f8f3;padding:6px 13px;border-radius:20px;border:1px solid #d4e5d9;font-size:11px}i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#559873;margin-right:7px}main{max-width:1120px;margin:auto;padding:38px 28px 24px}.intro{display:flex;align-items:center;justify-content:space-between;margin-bottom:29px}.eyebrow{display:block;font-size:10px;letter-spacing:2.2px;color:#4672bb;font-weight:700;margin-bottom:8px}h1{font-size:30px;line-height:1.4;margin:0 0 7px;letter-spacing:-.6px}.intro p{margin:0;color:#6a7890;font-size:13px}.intro-note{border-left:1px solid #d8e2ee;padding-left:24px;margin-left:18px}.intro-note strong{font-size:22px;color:#6987b4;font-weight:500;letter-spacing:5px;display:block}.intro-note span{font-size:10px;color:#647690}.workspace{background:#fff;border:1px solid #dce4ef;border-radius:15px;overflow:hidden;box-shadow:0 5px 25px #24416b05}.tabs{display:flex;padding:10px;background:#fafbfd;border-bottom:1px solid #e3e9f2}.tab{display:flex;align-items:center;flex:1;min-width:0;min-height:78px;padding:13px 19px;color:#61728c;background:transparent;text-align:left;border-radius:9px;position:relative;margin-right:6px}.tab:last-child{margin-right:0}.tab>svg{flex-shrink:0;width:27px;height:27px;margin-right:13px}.tab span{font-size:15px;font-weight:600}.tab small{display:block;font-size:11px;font-weight:400;margin-top:2px}.tab .tab-number{font-size:10px;position:absolute;top:9px;right:12px;color:#8b9bb5;font-weight:400}.tab:hover{background:#f0f4fa}.tab.active{background:#eaf1ff;color:#245bc3}.work-content{padding:27px 30px 26px}.step-heading{display:flex;align-items:center;position:relative}.step-number{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:27px;height:27px;border:1px solid #d5e2f7;color:#3769b6;border-radius:50%;margin-right:10px;font-size:11px;font-weight:700}.step-heading h2{font-size:15px;margin:0;font-weight:600}.step-heading p{font-size:11px;color:#6b7990;margin:2px 0 0}.processing-badge{margin-left:auto;font-size:10px;color:#47705b;background:#f3f8f5;padding:4px 10px;border-radius:5px;white-space:nowrap}.dropzone{margin-top:19px;border:2px dashed #cbd9ed;border-radius:11px;background:#fafcff;padding:23px 16px 18px;text-align:center;transition:background .15s,border-color .15s}.dropzone.over{background:#eaf2ff;border-color:#4c83e3}.upload-icon{display:inline-flex;align-items:center;justify-content:center;color:#336bd0;background:#eaf1ff;border-radius:13px;width:46px;height:46px;margin-bottom:8px}.upload-icon svg{width:25px;height:25px}h3{font-size:17px;line-height:1.5;margin:0}.dropzone p{font-size:12px;color:#67778f;margin:5px 0 15px}.dropzone small{display:block;font-size:10px;color:#6d7d95;margin-top:12px}.primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 23px;background:#2563eb;color:#fff;border-radius:7px;text-decoration:none;font-weight:600;white-space:nowrap;transition:background .15s}.primary:hover:not(:disabled){background:#1d4fbf}.primary span{margin-left:18px;font-size:18px}.text-button{min-height:44px;padding:7px 12px;background:transparent;color:#536b8c;border-radius:6px;font-size:12px}.text-button:hover:not(:disabled){background:#eef3fb}.archive-info{padding:10px 13px;font-size:12px;background:#eff5ff;color:#3f6397;margin-top:12px;border-radius:7px;overflow-wrap:anywhere}.order-heading{display:flex;align-items:center;justify-content:space-between;margin-top:27px}.list-tools{display:flex;flex-shrink:0;margin-left:12px}#count{display:inline-block;background:#eff3fa;color:#657a99;font-size:10px;border-radius:4px;min-width:20px;padding:0 5px;text-align:center;margin-left:5px}.empty{text-align:center;padding:28px 10px 22px}.empty-pages{display:inline-flex;align-items:center;gap:7px}.empty-pages i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#a2b3cc;background:#f9fbff;border:1px solid #dbe4f1;border-radius:4px;width:24px;height:29px;margin:0;font-size:10px}.empty p{font-size:11px;color:#73829b;margin:11px 0 0}.file-list{list-style:none;padding:0;margin:14px 0 20px;max-height:370px;overflow-y:auto}.file-list:empty{display:none}.file-row{display:flex;align-items:center;border:1px solid #e0e7f0;border-radius:8px;background:#fff;padding:9px 11px;margin-bottom:8px}.file-row.dragging{opacity:.4}.file-row.drag-target{border-color:#2563eb;background:#f0f6ff}.grip{color:#91a1b9;font-size:19px;margin-right:8px;cursor:grab;letter-spacing:-3px}.page-index{display:flex;align-items:center;flex-direction:column;margin-right:12px;min-width:44px}.page-index input{width:44px;height:29px;min-height:29px;padding:2px;text-align:center;border-color:#dce5f0;font-size:12px;appearance:textfield}.page-index input::-webkit-inner-spin-button{appearance:none}.page-index small{font-size:9px;color:#7990aa}.thumb{display:block;width:44px;height:49px;object-fit:contain;border:1px solid #e4e9f1;border-radius:5px;background:#f4f6fa;margin-right:12px;flex-shrink:0}.doc-thumb{display:flex;align-items:center;justify-content:center;color:#477ac7}.file-details{flex:1;min-width:0}.file-name{display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-size{font-size:10px;color:#77879e}.row-actions{display:flex;align-items:center;margin-left:9px}.row-actions button{min-width:38px;min-height:44px;border-radius:5px;background:transparent;color:#557292;padding:5px;font-size:16px}.row-actions button:hover:not(:disabled){background:#edf3fd}.row-actions .remove{font-size:11px;color:#9d5261;min-width:40px}.settings{display:flex;gap:15px;padding:16px 18px;background:#f7f9fc;border:1px solid #e6ebf3;border-radius:9px;margin-top:12px}.settings>div{flex:1;min-width:0}.settings>.output-field{flex:1.3;position:relative}label{display:block;font-size:11px;color:#5d708c;margin-bottom:6px}select,input{width:100%;display:block;min-height:40px;border:1px solid #d6e0ed;border-radius:5px;background:#fff;color:#2d4567;padding:8px 9px;font-size:12px}.output-field input{padding-right:36px}.output-field>span{position:absolute;right:9px;bottom:9px;color:#7a8ba4;font-size:11px}.fine-print{font-size:10px;color:#6c7e98;margin:10px 0 18px}.bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e5eaf2;padding-top:21px;margin-top:23px}.bottom strong{display:block;font-size:12px;font-weight:500;color:#3e5679}.bottom>div>span{font-size:10px;color:#7b8ba3}.convert{min-width:176px;min-height:47px}.convert span{margin-left:32px}.notice{padding:12px 16px;border:1px solid #ead8b4;background:#fff9ed;color:#86601e;border-radius:8px;margin-top:17px;position:relative;padding-right:110px;font-size:12px}.notice p{font-size:11px;margin:4px 0 0}.notice .text-button{position:absolute;right:8px;top:10px;color:#876326}.notice.ready{background:#f0f9f3;border-color:#cde4d4;color:#38634b}.message{border:1px solid #edc7ce;background:#fff2f4;color:#9e3b4d;font-size:12px;padding:11px 14px;border-radius:7px;margin-top:16px;overflow-wrap:anywhere}.message.info{background:#eef5ff;border-color:#cadbf4;color:#40658c}.progress-box{margin-top:18px}.progress-box>div{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#3e6499}progress{display:block;width:100%;height:7px;accent-color:#2563eb}.result{display:flex;align-items:center;padding:17px 18px;background:#f0faf4;border:1px solid #c4e3d0;border-radius:10px;color:#2d6549;margin-top:18px}.success-icon{border:1px solid #9dceb0;border-radius:50%;width:29px;height:29px;text-align:center;line-height:28px;margin-right:13px;font-size:16px}.result>div{flex:1;min-width:0}.result strong{font-size:14px}.result p{font-size:12px;margin:3px 0;overflow-wrap:anywhere}.result small{font-size:10px;color:#5c7d6a}.result .primary{background:#287c54;margin-left:15px}.result .primary:hover{background:#1f6744}footer{display:flex;align-items:center;justify-content:space-between;color:#6a7e98;font-size:10px;margin-top:20px}.browser-note{text-align:center;font-size:10px;color:#7888a0;margin-top:23px}.busy .dropzone{opacity:.55}.busy .grip{cursor:wait}
 @media(max-width:800px){.intro-note{display:none}.tab{padding:12px}.tab>svg{margin-right:8px}.tab span{font-size:13px}.tab small{font-size:10px}.processing-badge{display:none}.settings{flex-wrap:wrap}.settings>div{flex-basis:42%}.settings>.output-field{flex-basis:42%}.step-heading p{max-width:400px}.order-heading{align-items:flex-start;flex-direction:column}.list-tools{margin:8px 0 0 25px}}@media(max-width:520px){header{height:75px;padding:0 17px}.brand{font-size:18px}.brand-mark{width:36px;height:42px;margin-right:10px}.offline-badge{font-size:9px;padding:4px 7px}.offline-badge i{display:none}main{padding:27px 12px 20px}h1{font-size:24px}.intro p{font-size:12px}.intro{margin-bottom:21px}.work-content{padding:20px 14px}.tabs{padding:6px}.tab{justify-content:center;text-align:center;padding:12px 4px;flex-direction:column;margin-right:3px;min-height:98px}.tab>svg{margin:0 0 5px;width:22px;height:22px}.tab .tab-number{display:none}.tab small{font-size:9px}.tab span{font-size:12px}.dropzone{padding:22px 10px}.dropzone h3{font-size:16px}.step-heading h2{font-size:14px}.step-heading p{font-size:10px}.settings{gap:12px;padding:13px}.settings>div,.settings>.output-field{flex-basis:100%}.file-row{padding:7px 5px}.grip{display:none}.thumb{width:30px;height:38px;margin-right:8px}.page-index{margin-right:6px;min-width:32px}.page-index input{width:32px;font-size:11px}.file-name{font-size:11px}.row-actions{margin-left:4px}.row-actions button{min-width:30px;padding:3px}.row-actions .remove{min-width:32px;font-size:10px}.bottom{flex-direction:column;align-items:stretch;gap:12px}.result{flex-wrap:wrap}.result .primary{margin:13px 0 0;width:100%}footer{gap:13px;align-items:flex-start;font-size:9px}footer>span:first-child{flex:1}footer>span:last-child{white-space:nowrap}.browser-note{font-size:9px}.notice{padding:12px}.notice .text-button{position:static;padding-left:0;min-height:34px}.notice p{font-size:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* Four clear modes, with two columns on narrow screens. */
 .tab{min-width:0}.tab small{white-space:normal}.doc-thumb{font-size:13px}
 @media(max-width:680px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab{margin:0;min-height:84px}.row-actions button{min-width:36px;min-height:44px}}
+
+/* Batch HTML conversion shares the existing layout and controls. */
+.tabs{flex-wrap:wrap}.tab{padding:13px 12px}.tab>svg{width:23px;margin-right:8px}.tab span{font-size:14px}.html-results{margin:18px 0;padding:16px;border:1px solid #dce4ef;border-radius:9px;background:#f8fbff}.batch-heading{display:flex;gap:16px;align-items:center;justify-content:space-between}.html-results ol{list-style:none;padding:0;margin:12px 0 0;max-height:420px;overflow:auto}.html-results li{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid #e0e7f0}.html-results li>div{flex:1;min-width:0;overflow-wrap:anywhere}.html-results strong,.html-results small{display:block}.html-results small{color:#61728c}.html-results a{flex-shrink:0}.html-results .batch-error small{color:#a23548}.html-settings input,.html-settings select{min-height:44px}
+@media(max-width:900px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tab{margin:0}}
+@media(max-width:680px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.html-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.batch-heading{align-items:flex-start;flex-direction:column}.html-results li{gap:8px}.html-results .text-button{padding:7px}}
 
 </style></head>
 <body>
@@ -15,19 +20,22 @@
 <main>
 <div class="intro"><div><h1>文件有序，PDF 一步到位。</h1><p>导入文件，确认顺序，把整理好的内容轻松保存为 PDF。</p></div></div>
 <section class="workspace" aria-label="PDF 转换工作区">
-<nav class="tabs" aria-label="转换方式"><button id="zipTab" type="button" class="tab active" aria-pressed="true"><svg><use href="#icon-zip"/></svg><span>压缩包转 PDF<small>编号图片，自动排列</small></span></button><button id="imagesTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-image"/></svg><span>多图转 PDF<small>自由选择，调整顺序</small></span></button><button id="wordTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-file"/></svg><span>Word 转 PDF<small>单个文档，保留版式</small></span></button><button id="pdfTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-file"/></svg><span>PDF 合并<small>多个文件，合成一份</small></span></button></nav>
+<nav class="tabs" aria-label="转换方式"><button id="zipTab" type="button" class="tab active" aria-pressed="true"><svg><use href="#icon-zip"/></svg><span>压缩包转 PDF<small>编号图片，自动排列</small></span></button><button id="imagesTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-image"/></svg><span>多图转 PDF<small>自由选择，调整顺序</small></span></button><button id="wordTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-file"/></svg><span>Word 转 PDF<small>单个文档，保留版式</small></span></button><button id="pdfTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-file"/></svg><span>PDF 合并<small>多个文件，合成一份</small></span></button><button id="htmlTab" type="button" class="tab" aria-pressed="false"><svg><use href="#icon-file"/></svg><span>HTML 转 PDF<small>批量转换，保留样式</small></span></button></nav>
 <div class="work-content">
 <div class="step-heading"><span class="step-number">1</span><div><h2 id="stepTitle">导入一个压缩包</h2><p id="stepHint">图片以 1、2、3… 命名，解压后按数字大小自动排序。</p></div></div>
 <div id="wordNotice" class="notice" hidden><strong id="wordServiceLabel">正在检查 Word 转换服务…</strong><p id="wordServiceHint">支持 DOC、DOCX，转换完成后下载 PDF。</p><button id="retryService" class="text-button" type="button">重新检查</button></div>
+<div id="htmlNotice" class="notice" hidden><strong>HTML 转换暂不可用</strong><p>请稍后重新检查，或确认已部署包含 HTML 引擎的新镜像。</p><button id="retryHTMLService" class="text-button" type="button">重新检查</button></div>
 <div id="dropzone" class="dropzone"><span class="upload-icon"><svg><use href="#icon-upload"/></svg></span><h3 id="dropTitle">将压缩包拖放到这里</h3><p id="dropHint">支持文件夹内的图片，自动忽略非图片文件</p><button type="button" id="chooseBtn" class="primary">选择压缩包</button><input id="fileInput" type="file" accept=".zip,.rar,.7z" hidden><small id="limits">ZIP / RAR / 7Z · 最大 200 MB · 最多 200 张图片</small></div>
 <div id="archiveInfo" class="archive-info" hidden></div>
 <div class="order-heading"><div class="step-heading"><span class="step-number">2</span><div><h2 id="listTitle"><span id="listTitleText">确认 PDF 页面顺序</span> <span id="count">0</span></h2><p id="listHint">从上到下依次为第 1、2、3… 页，可拖动、上下移动或直接改页码。</p></div></div><div class="list-tools"><button type="button" id="sortBtn" class="text-button" disabled>按数字名称排序</button><button type="button" id="clearBtn" class="text-button" disabled>清空</button></div></div>
 <div id="empty" class="empty"><span class="empty-pages" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span><p>添加文件后，这里会显示页面顺序</p></div><ol id="fileList" class="file-list" aria-label="文件及 PDF 页面顺序"></ol>
 <div class="settings" id="settings"><div class="image-setting"><label for="paper">纸张大小</label><select id="paper"><option value="a4">A4</option><option value="letter">Letter</option><option value="original">图片原尺寸（96 DPI）</option></select></div><div class="image-setting"><label for="orientation">页面方向</label><select id="orientation"><option value="auto">自动适应图片</option><option value="portrait">纵向</option><option value="landscape">横向</option></select></div><div class="image-setting"><label for="margin">页边距</label><select id="margin"><option value="0">无边距</option><option value="5">5 毫米</option><option value="10" selected>10 毫米</option><option value="20">20 毫米</option></select></div><div class="output-field"><label for="outputName">PDF 文件名</label><input id="outputName" type="text" value="图片合并" maxlength="100" aria-describedby="filenameSuffix"><span id="filenameSuffix">.pdf</span></div></div>
+<div class="settings html-settings" id="htmlSettings" hidden><div><label for="htmlPaper">页面方式</label><select id="htmlPaper"><option value="a4" selected>A4 分页</option><option value="long">网页长页</option></select></div><div><label for="htmlOrientation">A4 方向</label><select id="htmlOrientation"><option value="portrait">纵向</option><option value="landscape">横向</option></select></div><div><label for="htmlWidth">网页宽度（像素）</label><input id="htmlWidth" type="number" min="600" max="2400" step="1" value="1280"></div><div><label for="htmlWait">等待页面脚本</label><select id="htmlWait"><option value="1000">1 秒</option><option value="3000">3 秒</option><option value="5000">5 秒</option><option value="10000">10 秒</option></select></div></div>
 <p class="fine-print" id="formatNote">支持 JPG、PNG、WebP、BMP、GIF；一张图片一页，保持比例，透明背景转为白色。</p>
 <div id="message" class="message" role="status" aria-live="polite" hidden></div>
 <div id="progressBox" class="progress-box" hidden><div><span id="progressText">正在处理…</span><button id="cancelBtn" type="button" class="text-button">取消</button></div><progress id="progress" max="100" value="0" aria-label="处理进度"></progress></div>
 <div id="resultBox" class="result" hidden><span class="success-icon" aria-hidden="true">✓</span><div><strong>PDF 已生成</strong><p id="resultName"></p><small id="resultHint">点击下载，保存到你的电脑。</small></div><a id="downloadBtn" class="primary" href="#">下载 PDF <span aria-hidden="true">↓</span></a></div>
+<section id="htmlResults" class="html-results" aria-label="HTML 批量转换结果" aria-live="polite" hidden><div class="batch-heading"><strong id="htmlResultSummary"></strong><a id="htmlDownloadAll" class="primary">打包下载 ZIP ↓</a></div><ol id="htmlResultList"></ol></section>
 <div class="bottom"><div><strong id="summary">等待添加文件</strong><span id="summaryHint">确认页面顺序后生成 PDF</span></div><button type="button" class="primary convert" id="convertBtn" disabled>生成 PDF <span aria-hidden="true">→</span></button></div>
 </div></section>
 <p class="browser-note">请使用较新的 Chrome、Edge 或 Firefox。离开或刷新页面后，未下载的结果将被清空。</p>
@@ -344,15 +352,15 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
 </script><script>
 (function () {
   'use strict';
-  var core = window.PDFWeb, mode = 'zip', groups = { zip: [], images: [], word: [], pdf: [] }, names = { zip: '图片合并', images: '图片合并', word: '', pdf: 'PDF合并' };
-  var zipLabel = '', busy = false, signal = { cancelled: false }, xhr = null, resultURL = null, wordReady = false, directDownload = false, serviceChecking = false, dragIndex = -1;
+  var core = window.PDFWeb, mode = 'zip', groups = { zip: [], images: [], word: [], pdf: [], html: [] }, names = { zip: '图片合并', images: '图片合并', word: '', pdf: 'PDF合并', html: '' };
+  var zipLabel = '', busy = false, signal = { cancelled: false }, xhr = null, resultURL = null, wordReady = false, htmlReady = false, htmlURLs = [], directDownload = false, serviceChecking = false, dragIndex = -1;
   function el(id) { return document.getElementById(id); }
   function text(id, value) { el(id).textContent = value; }
   function show(id, value) { el(id).hidden = !value; }
   function sizeText(value) { return value < 1048576 ? (value / 1024).toFixed(1) + ' KB' : (value / 1048576).toFixed(1) + ' MB'; }
   function total(items) { return items.reduce(function (sum, item) { return sum + item.file.size; }, 0); }
   function message(value, info) { text('message', value); el('message').className = 'message' + (info ? ' info' : ''); show('message', !!value); }
-  function invalidate() { if (resultURL) URL.revokeObjectURL(resultURL); resultURL = null; el('downloadBtn').removeAttribute('href'); show('resultBox', false); message(''); }
+  function invalidate() { htmlURLs.forEach(function (url) { URL.revokeObjectURL(url); }); htmlURLs = []; el('htmlResultList').textContent = ''; el('htmlDownloadAll').removeAttribute('href'); show('htmlResults', false); if (resultURL) URL.revokeObjectURL(resultURL); resultURL = null; el('downloadBtn').removeAttribute('href'); show('resultBox', false); message(''); }
   function apiPath(name) { return 'word-api/' + name; }
   function api(method, name, data, callback, isConvert, binary) {
     var request = new XMLHttpRequest(); request.open(method, apiPath(name), true); request.timeout = isConvert ? 360000 : 8000;
@@ -383,10 +391,10 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
   }
   function checkService() {
     if (serviceChecking) return;
-    serviceChecking = true; wordReady = false; text('wordServiceLabel', '正在检查 Word 转换服务…'); text('wordServiceHint', '支持 DOC、DOCX，转换完成后下载 PDF。'); update();
+    serviceChecking = true; wordReady = false; htmlReady = false; text('wordServiceLabel', '正在检查 Word 转换服务…'); text('wordServiceHint', '支持 DOC、DOCX，转换完成后下载 PDF。'); update();
     if (location.protocol === 'file:') { serviceChecking = false; text('wordServiceLabel', '当前为本地 HTML 文件'); text('wordServiceHint', '图片功能可以直接使用；Word 请通过部署好的内网网页访问。'); update(); return; }
     api('GET', 'status', null, function (error, data) {
-      serviceChecking = false; wordReady = !error && !!data.wordReady; directDownload = !error && !!data.directDownload;
+      serviceChecking = false; wordReady = !error && !!data.wordReady; directDownload = !error && !!data.directDownload; htmlReady = !error && !!data.htmlReady;
       text('wordServiceLabel', wordReady ? '' : 'Word 转换服务尚未就绪');
       text('wordServiceHint', wordReady ? '' : '转换暂不可用，请稍后重新检查。');
       el('wordNotice').className = 'notice' + (wordReady ? ' ready' : ''); update();
@@ -394,15 +402,15 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
   }
   function update() {
     var list = groups[mode], isWord = mode === 'word';
-    text('count', String(list.length)); show('empty', !list.length); show('settings', !isWord); show('wordNotice', isWord && !wordReady && !serviceChecking);
+    text('count', String(list.length)); show('empty', !list.length); show('settings', !isWord && mode !== 'html'); show('htmlSettings', mode === 'html'); show('htmlNotice', mode === 'html' && !htmlReady && !serviceChecking); show('wordNotice', isWord && !wordReady && !serviceChecking);
     Array.prototype.forEach.call(document.querySelectorAll('.image-setting'), function (field) { field.hidden = mode === 'pdf'; });
     show('archiveInfo', mode === 'zip' && !!zipLabel); text('archiveInfo', zipLabel);
     el('clearBtn').disabled = busy || !list.length; el('sortBtn').disabled = busy || list.length < 2; show('sortBtn', !isWord);
-    el('chooseBtn').disabled = busy; el('convertBtn').disabled = busy || !list.length || (isWord && !wordReady);
-    ['zipTab','imagesTab','wordTab','pdfTab','paper','margin','outputName'].forEach(function (id) { el(id).disabled = busy; });
-    el('orientation').disabled = busy || el('paper').value === 'original'; el('retryService').disabled = busy || serviceChecking;
-    text('summary', list.length ? (isWord ? '已选择 1 个 Word 文档' : mode === 'pdf' ? list.length + ' 个 PDF · 共 ' + list.reduce(function (n, item) { return n + item.pages; }, 0) + ' 页' : '已排列 ' + list.length + ' 页') + ' · ' + sizeText(total(list)) : '等待添加文件');
-    text('summaryHint', isWord ? '确认文档后生成 PDF' : '按列表顺序生成 PDF');
+    el('chooseBtn').disabled = busy; el('convertBtn').disabled = busy || !list.length || (isWord && !wordReady) || (mode === 'html' && !htmlReady);
+    ['zipTab','imagesTab','wordTab','pdfTab','htmlTab','htmlPaper','htmlOrientation','htmlWidth','htmlWait','paper','margin','outputName'].forEach(function (id) { el(id).disabled = busy; });
+    el('orientation').disabled = busy || el('paper').value === 'original'; el('retryService').disabled = busy || serviceChecking; el('retryHTMLService').disabled = busy || serviceChecking; el('htmlOrientation').disabled = busy || el('htmlPaper').value === 'long';
+    text('summary', list.length ? (isWord ? '已选择 1 个 Word 文档' : mode === 'html' ? list.length + ' 个待处理文件' : mode === 'pdf' ? list.length + ' 个 PDF · 共 ' + list.reduce(function (n, item) { return n + item.pages; }, 0) + ' 页' : '已排列 ' + list.length + ' 页') + ' · ' + sizeText(total(list)) : '等待添加文件');
+    text('summaryHint', mode === 'html' ? '每个 HTML 生成同名 PDF' : isWord ? '确认文档后生成 PDF' : '按列表顺序生成 PDF');
     document.body.className = busy ? 'busy' : '';
   }
   function revokeItems(items) { items.forEach(function (item) { if (item.preview) URL.revokeObjectURL(item.preview); }); }
@@ -418,14 +426,14 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
         var grip = document.createElement('span'); grip.className = 'grip'; grip.textContent = '⠿'; grip.setAttribute('aria-hidden', 'true'); row.appendChild(grip);
         var position = document.createElement('div'); position.className = 'page-index';
         var input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.max = String(groups[mode].length); input.value = String(index + 1); input.disabled = busy;
-        input.setAttribute('aria-label', '将 ' + item.name + (mode === 'pdf' ? ' 移到文件序号' : ' 移到页码'));
+        input.setAttribute('aria-label', '将 ' + item.name + ((mode === 'pdf' || mode === 'html') ? ' 移到文件序号' : ' 移到页码'));
         input.onchange = function () { var page = Math.floor(Number(input.value)); if (page >= 1 && page <= groups[mode].length) moveItem(index, page - 1); else input.value = String(index + 1); };
-        var caption = document.createElement('small'); caption.textContent = mode === 'pdf' ? '序号' : '页'; position.appendChild(input); position.appendChild(caption); row.appendChild(position);
+        var caption = document.createElement('small'); caption.textContent = (mode === 'pdf' || mode === 'html') ? '序号' : '页'; position.appendChild(input); position.appendChild(caption); row.appendChild(position);
       }
       var preview;
-      if (mode !== 'word' && mode !== 'pdf') { if (!item.preview) item.preview = URL.createObjectURL(item.file); preview = document.createElement('img'); preview.src = item.preview; preview.alt = ''; preview.className = 'thumb'; preview.loading = 'lazy'; preview.draggable = false;
+      if (mode !== 'word' && mode !== 'pdf' && mode !== 'html') { if (!item.preview) item.preview = URL.createObjectURL(item.file); preview = document.createElement('img'); preview.src = item.preview; preview.alt = ''; preview.className = 'thumb'; preview.loading = 'lazy'; preview.draggable = false;
         preview.onerror = function () { var fallback = document.createElement('span'); fallback.className = 'thumb doc-thumb'; fallback.textContent = '图片'; if (preview.parentNode) preview.parentNode.replaceChild(fallback, preview); };
-      } else { preview = document.createElement('span'); preview.className = 'thumb doc-thumb'; preview.textContent = mode === 'pdf' ? 'PDF' : 'W'; }
+      } else { preview = document.createElement('span'); preview.className = 'thumb doc-thumb'; preview.textContent = mode === 'html' ? (/\.(zip|rar|7z)$/i.test(item.name) ? 'ZIP' : 'HTML') : mode === 'pdf' ? 'PDF' : 'W'; }
       row.appendChild(preview);
       var details = document.createElement('div'); details.className = 'file-details'; var name = document.createElement('span'); name.className = 'file-name'; name.textContent = item.name; name.title = item.name;
       var size = document.createElement('span'); size.className = 'file-size'; size.textContent = sizeText(item.file.size) + (mode === 'pdf' ? ' · ' + item.pages + ' 页' : ''); details.appendChild(name); details.appendChild(size); row.appendChild(details);
@@ -444,6 +452,18 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
   function setBusy(value, label) { busy = value; show('progressBox', value); if (value) { text('progressText', label); el('progress').value = 0; } render(); }
   async function receiveFiles(files) {
     if (busy || !files || !files.length) return;
+    if (mode === 'html') {
+      var incoming = Array.prototype.map.call(files, function (file) { return { name: file.name, file: file }; });
+      var all = groups.html.concat(incoming), seen = {};
+      if (all.length > 50 || total(all) > core.maxTotal) { message('一次最多选择 50 个文件，总计不超过 200 MB'); return; }
+      for (var i = 0; i < all.length; i++) {
+        var item = all[i], zipFile = /\.(zip|rar|7z)$/i.test(item.name);
+        if (!/\.(html?|zip|rar|7z)$/i.test(item.name) || !item.file.size || item.file.size > (zipFile ? core.maxTotal : core.maxFile)) { message('请选择非空 HTML / HTM（单个 50 MB）或资源压缩包（200 MB）'); return; }
+        var key = '$' + (zipFile ? item.name : item.name.replace(/\.html?$/i, '.pdf')).toLowerCase();
+        if (seen[key]) { message('有重复文件或同名 PDF，请先修改 HTML 文件名'); return; } seen[key] = true;
+      }
+      groups.html = all; invalidate(); render(); return;
+    }
     if (mode === 'zip') {
       if (files.length !== 1 || !/\.(zip|rar|7z)$/i.test(files[0].name)) { message('请选择一个 ZIP、RAR 或 7Z 压缩包。'); return; }
       if (files[0].size > core.maxTotal) { message('压缩包不能超过 200 MB'); return; }
@@ -498,7 +518,7 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
   }
   function setMode(value) {
     if (busy) return; names[mode] = el('outputName').value; mode = value; invalidate();
-    ['zip','images','word','pdf'].forEach(function (name) { el(name + 'Tab').className = 'tab' + (name === mode ? ' active' : ''); el(name + 'Tab').setAttribute('aria-pressed', String(name === mode)); });
+    ['zip','images','word','pdf','html'].forEach(function (name) { el(name + 'Tab').className = 'tab' + (name === mode ? ' active' : ''); el(name + 'Tab').setAttribute('aria-pressed', String(name === mode)); });
     var zip = mode === 'zip', word = mode === 'word', pdf = mode === 'pdf';
     text('listTitleText', word ? '确认待转换文档' : pdf ? '确认 PDF 文件顺序' : '确认 PDF 页面顺序');
     text('stepTitle', zip ? '导入一个压缩包' : word ? '选择一个 Word 文档' : pdf ? '添加需要合并的 PDF' : '添加需要合并的图片');
@@ -510,15 +530,56 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
     text('listHint', word ? '确认文档后点击生成，完成后下载对应 PDF。' : pdf ? '从上到下依次拼接整份 PDF，可拖动、上下移动或直接改文件序号。' : '从上到下依次为第 1、2、3… 页，可拖动、上下移动或直接改页码。');
     text('formatNote', word ? '不支持密码保护文档；复杂排版及缺失字体可能影响转换结果。' : pdf ? '不支持加密 PDF；可填写表单、数字签名请先打印为普通 PDF。合并不保留原书签和附件。' : '一张图片一页，保持比例；透明背景转为白色；GIF 仅导出一帧，最长边超过 4000 像素会适当缩小。');
     el('fileInput').accept = zip ? '.zip,.rar,.7z' : word ? '.doc,.docx' : pdf ? '.pdf' : '.jpg,.jpeg,.png,.webp,.bmp,.gif'; el('fileInput').multiple = mode === 'images' || pdf; el('fileInput').value = '';
-    el('outputName').value = names[mode] || '图片合并'; render(); if (word) checkService();
+    if (mode === 'html') {
+      text('stepTitle', '选择多个 HTML 文件'); text('stepHint', '每个 HTML 分别转换为同名 PDF，可一次处理整批文件。');
+      text('dropTitle', '将多个 HTML 或资源压缩包 拖放到这里'); text('dropHint', '引用了本地 CSS、图片、字体时，请保持相对路径一起打包为 ZIP、RAR 或 7Z');
+      text('chooseBtn', '选择 HTML / 压缩包'); text('limits', 'HTML / HTM · 单个 50 MB · 最多 50 个页面 / 200 MB');
+      text('listTitleText', '确认批量转换文件'); text('listHint', '逐份转换，名称保持不变；压缩包内的每个 HTML 也分别生成 PDF。');
+      text('formatNote', '默认 A4 分页并保留网页样式；长页最多 18000 像素。网页所需资源和字体请内嵌或随压缩包提供，不支持需登录的网页、外部资源及 iframe。');
+      el('fileInput').accept = '.html,.htm,.zip,.rar,.7z'; el('fileInput').multiple = true;
+    }
+    text('convertBtn', mode === 'html' ? '批量生成 PDF →' : '生成 PDF →');
+    el('outputName').value = names[mode] || '图片合并'; render(); if (word || mode === 'html') checkService();
   }
   function outputName() { var name = el('outputName').value.trim().replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); return (name || (mode === 'pdf' ? 'PDF合并' : '图片合并')) + '.pdf'; }
   function result(name, href, remote) { text('resultName', name); el('downloadBtn').href = href; el('downloadBtn').download = name; text('resultHint', remote ? '请在 60 分钟内下载，服务器会自动清理过期文件。' : 'PDF 已保存在当前页面，请及时下载；刷新页面后需重新生成。'); show('resultBox', true); el('downloadBtn').focus(); }
+  async function convertHTMLBatch() {
+    var width = Number(el('htmlWidth').value);
+    if (!Number.isInteger(width) || width < 600 || width > 2400) throw new Error('网页宽度请输入 600–2400 之间的整数');
+    var data = new FormData(); data.append('options', JSON.stringify({ paper: el('htmlPaper').value, width: width, landscape: el('htmlOrientation').value === 'landscape', waitMS: Number(el('htmlWait').value) }));
+    groups.html.forEach(function (item) { data.append('files', item.file, item.name); });
+    var blob = await new Promise(function (resolve, reject) { xhr = api('POST', 'html', data, function (error, value) { xhr = null; if (error) reject(error); else resolve(value); }, true, 'zip'); });
+    if (signal.cancelled) throw new Error('已取消');
+    var zip = await JSZip.loadAsync(blob), manifest = zip.file('转换结果.json');
+    if (!manifest) throw new Error('转换结果缺少清单，请重试');
+    var report = JSON.parse(await manifest.async('string'));
+    if (!Array.isArray(report.results) || !report.results.length || report.results.length > 50) throw new Error('转换清单无效');
+    var successes = 0, rows = document.createDocumentFragment();
+    for (var i = 0; i < report.results.length; i++) {
+      if (signal.cancelled) throw new Error('已取消');
+      var item = report.results[i], row = document.createElement('li'), detail = document.createElement('div'), title = document.createElement('strong'), status = document.createElement('small');
+      title.textContent = item.name; detail.appendChild(title); detail.appendChild(status); row.appendChild(detail);
+      if (item.output && !item.error) {
+        var pdf = zip.file(item.output); if (!pdf) throw new Error('未找到对应 PDF，请重试');
+        var bytes = await pdf.async('uint8array'); if (bytes.length > core.maxFile || String.fromCharCode.apply(null, bytes.subarray(0, 5)) !== '%PDF-') throw new Error('PDF 内容无效');
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); htmlURLs.push(url);
+        var link = document.createElement('a'); link.href = url; link.download = item.output; link.className = 'text-button'; link.textContent = '下载 PDF'; link.setAttribute('aria-label', '下载 ' + item.output); row.appendChild(link);
+        status.textContent = item.output + ' · ' + sizeText(bytes.length); successes++;
+      } else { row.className = 'batch-error'; status.textContent = item.error || '转换失败'; }
+      rows.appendChild(row);
+    }
+    if (signal.cancelled) throw new Error('已取消');
+    el('htmlResultList').appendChild(rows); text('htmlResultSummary', '已生成 ' + successes + ' / ' + report.results.length + ' 个 PDF');
+    show('htmlDownloadAll', successes > 0);
+    if (successes) { var allURL = URL.createObjectURL(blob); htmlURLs.push(allURL); el('htmlDownloadAll').href = allURL; el('htmlDownloadAll').download = 'HTML转换结果.zip'; }
+    show('htmlResults', true);
+    if (successes < report.results.length) message('部分文件未转换，请查看下方原因。成功的 PDF 可以照常下载。', true);
+  }
   async function convert() {
-    if (busy || !groups[mode].length || mode === 'word' && !wordReady) return;
+    if (busy || !groups[mode].length || (mode === 'word' && !wordReady) || (mode === 'html' && !htmlReady)) return;
     invalidate(); signal = { cancelled: false }; setBusy(true, '准备生成 PDF…');
     try {
-      if (mode === 'word') {
+      if (mode === 'html') { await convertHTMLBatch(); } else if (mode === 'word') {
         var data = new FormData(); data.append('kind', 'word'); data.append('files', groups.word[0].file, groups.word[0].name);
         var metadata = await new Promise(function (resolve, reject) { xhr = api('POST', directDownload ? 'render' : 'convert', data, function (error, value) { xhr = null; if (error) reject(error); else resolve(value); }, true, directDownload); });
         if (signal.cancelled) throw new Error('已取消');
@@ -537,14 +598,14 @@ if (typeof PDFLib === 'undefined') importScripts('pdf-lib.min.js');
     } catch (error) { message(signal.cancelled ? '已取消处理，文件列表已保留。' : error.message, signal.cancelled); }
     finally { setBusy(false); }
   }
-  ['zip','images','word','pdf'].forEach(function (name) { el(name + 'Tab').onclick = function () { setMode(name); }; });
+  ['zip','images','word','pdf','html'].forEach(function (name) { el(name + 'Tab').onclick = function () { setMode(name); }; });
   el('chooseBtn').onclick = function () { el('fileInput').click(); };
   el('fileInput').onchange = function () { var files = this.files; receiveFiles(files); this.value = ''; };
   el('clearBtn').onclick = function () { revokeItems(groups[mode]); groups[mode] = []; if (mode === 'zip') zipLabel = ''; invalidate(); render(); };
   el('sortBtn').onclick = function () { groups[mode].sort(function (a, b) { return core.naturalCompare(a.name, b.name); }); invalidate(); render(); };
-  ['paper','orientation','margin','outputName'].forEach(function (id) { el(id).onchange = function () { invalidate(); update(); }; });
+  ['paper','orientation','margin','outputName','htmlPaper','htmlOrientation','htmlWidth','htmlWait'].forEach(function (id) { el(id).onchange = function () { invalidate(); update(); }; });
   el('convertBtn').onclick = convert;
-  el('retryService').onclick = checkService;
+  el('retryService').onclick = checkService; el('retryHTMLService').onclick = checkService;
   el('cancelBtn').onclick = function () { signal.cancelled = true; if (signal.abort) signal.abort(); if (xhr) xhr.abort(); text('progressText', '正在取消…'); };
   var drop = el('dropzone');
   ['dragenter','dragover'].forEach(function (event) { drop.addEventListener(event, function (e) { e.preventDefault(); if (!busy && dragIndex < 0) drop.classList.add('over'); }); });
