@@ -1,5 +1,9 @@
 {
-  "version": "1.4.1",
-  "build_time": "20261204203654",
-  "created": "2026-12-04T12:36:54Z"
+  "version": "1.4.2",
+  "build_time": "20261206162000",
+  "created": "2026-12-06T08:20:00Z",
+  "runtime_sources": {
+    "amd64": {"release_asset": 832200320, "file": "word-pdf-20261204203654-amd-1.4.1.tar.gz", "archive_sha256": "de53aed5c433412a0f8ac6134f851fe58b70d15f7706aeacb1d6bc27b035d577", "layer_sha256": "6fb147cec0ae167ab7c6f8d11e0c21aa7c6c722579ae1ee5ffc8780fb8c2f638"},
+    "arm64": {"release_asset": 832006517, "file": "word-pdf-20261204183446-arm64-1.4.0.tar.gz", "archive_sha256": "831204a9fc0758b53ee65f5f7fbdb2f2844438d0c110394b900bc9e54b2cd80e", "layer_sha256": "1b9bea79c67024cc12e44a95cba9f76cf176da662fc041be0412ba355745f3a2"}
+  }
 }

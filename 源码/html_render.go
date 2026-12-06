@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -108,6 +109,19 @@ func htmlEngine() string {
 	if value := os.Getenv("PDF_TOOL_HTML_ENGINE"); value != "" {
 		return value
 	}
+	if runtime.GOOS == "windows" {
+		for _, base := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LOCALAPPDATA")} {
+			if base == "" {
+				continue
+			}
+			for _, browser := range []string{"Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"} {
+				candidate := filepath.Join(base, filepath.FromSlash(browser))
+				if st, err := os.Stat(candidate); err == nil && !st.IsDir() {
+					return candidate
+				}
+			}
+		}
+	}
 	return "/usr/lib/chromium/chromium-headless-shell"
 }
 func htmlEnginePresent() bool { f, e := os.Stat(htmlEngine()); return e == nil && !f.IsDir() }
@@ -125,6 +139,7 @@ type htmlOptions struct {
 	Width     int    `json:"width"`
 	Landscape bool   `json:"landscape"`
 	WaitMS    int    `json:"waitMS"`
+	AutoWait  bool   `json:"autoWait"`
 }
 
 // Bytes submitted by a user are only exposed to a disposable virtual origin.
@@ -151,6 +166,13 @@ func htmlContentType(name string, data []byte) string {
 	return "application/octet-stream"
 }
 func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions, work, output string) error {
+
+	pageInsetMM := 0
+	if options.Paper == "a4" {
+		pageInsetMM = 3
+	}
+	readable := options.Paper == "a4" && options.Width == 0
+	options.Width = htmlViewportWidth(options)
 	ctx, cancel := context.WithTimeout(parent, 45*time.Second)
 	defer cancel()
 	profile := filepath.Join(work, "profile")
@@ -158,6 +180,10 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 		return err
 	}
 	args := []string{"--headless", "--no-sandbox", "--no-zygote", "--disable-dev-shm-usage", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-extensions", "--disable-sync", "--disable-breakpad", "--disable-crash-reporter", "--metrics-recording-only", "--no-pings", "--force-color-profile=srgb", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp", "--disable-features=MediaRouter,OptimizationHints,Translate,AutofillServerCommunication", "--proxy-server=socks5://127.0.0.1:9", "--proxy-bypass-list=<-loopback>", "--host-resolver-rules=MAP * ~NOTFOUND", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"}
+	if runtime.GOOS == "windows" {
+		// Edge otherwise relaunches and exits its original process before CDP is ready.
+		args = append([]string{"--edge-skip-compat-layer-relaunch", "--disable-component-extensions-with-background-pages"}, args...)
+	}
 	cmd := exec.CommandContext(ctx, htmlEngine(), args...)
 	cmd.Dir = work
 	cmd.Env = append(os.Environ(), "HOME="+work, "TMPDIR="+work, "TEMP="+work, "TMP="+work, "XDG_CACHE_HOME="+filepath.Join(work, "cache"), "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
@@ -213,7 +239,7 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 	if port == 0 {
 		return errors.New("HTML 转换引擎启动超时")
 	}
-	local := &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{Proxy: nil}}
+	local := &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{Proxy: nil}, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
 	defer local.CloseIdleConnections()
 	req, _ := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("http://127.0.0.1:%d/json/list", port), nil)
 	response, err := local.Do(req)
@@ -238,6 +264,10 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 	}
 	if endpoint == "" {
 		return errors.New("无法创建 HTML 页面")
+	}
+	debugURL, err := url.Parse(endpoint)
+	if err != nil || debugURL.Scheme != "ws" || debugURL.User != nil || debugURL.Host != fmt.Sprintf("127.0.0.1:%d", port) {
+		return errors.New("HTML 引擎必须使用本机地址")
 	}
 	var mu sync.Mutex
 	missing := map[string]bool{}
@@ -323,6 +353,15 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 			return err
 		}
 	}
+	if runtime.GOOS == "windows" {
+		// Local package assets are fulfilled by Fetch below even with the browser offline.
+		if err = call("Network.enable", map[string]interface{}{}, nil); err != nil {
+			return err
+		}
+		if err = call("Network.emulateNetworkConditions", map[string]interface{}{"offline": true, "latency": 0, "downloadThroughput": 0, "uploadThroughput": 0}, nil); err != nil {
+			return err
+		}
+	}
 	if err = call("Page.addScriptToEvaluateOnNewDocument", map[string]interface{}{"source": `window.__pdfBlocked=[];addEventListener('securitypolicyviolation',function(e){if(e.blockedURI!=='inline'&&e.blockedURI!=='eval')window.__pdfBlocked.push(e.blockedURI);});`}, nil); err != nil {
 		return err
 	}
@@ -384,8 +423,11 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 	if !ready {
 		return errors.New("HTML 页面加载超时")
 	}
-	expr := `(async function(){document.querySelectorAll('img').forEach(function(i){i.loading='eager';});await Promise.race([Promise.all([document.fonts.ready,...Array.from(document.images).map(i=>i.complete?Promise.resolve():new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}))]),new Promise((_,reject)=>setTimeout(()=>reject(Error('资源加载超时')),10000))]);await new Promise(r=>setTimeout(r,` + strconv.Itoa(options.WaitMS) + `));var style=document.createElement('style');style.textContent='@page{size:auto!important;margin:0!important}html{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';document.head.appendChild(style);return true;})()`
+	expr := `(async function(){document.querySelectorAll('img').forEach(function(i){i.loading='eager';});await Promise.race([Promise.all([document.fonts.ready,...Array.from(document.images).map(i=>i.complete?Promise.resolve():new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}))]),new Promise((_,reject)=>setTimeout(()=>reject(Error('资源加载超时')),10000))]);await new Promise(r=>setTimeout(r,` + strconv.Itoa(options.WaitMS) + `));return true;})()`
 	if err = evaluate(expr, nil); err != nil {
+		return err
+	}
+	if err = evaluate(htmlPrintScript+`({prepare:true,long:`+strconv.FormatBool(options.Paper == "long")+`,readable:`+strconv.FormatBool(readable)+`,autoWait:`+strconv.FormatBool(options.AutoWait)+`,pageInsetMM:`+strconv.Itoa(pageInsetMM)+`})`, nil); err != nil {
 		return err
 	}
 	var metrics struct {
@@ -405,6 +447,10 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 			return errors.New("页面宽度超过 2400 像素，请先调整 HTML 布局")
 		}
 		if err = setWidth(width); err != nil {
+			return err
+		}
+		// Responsive charts and fonts may settle asynchronously after a resize.
+		if err = evaluate(`(async()=>{await document.fonts.ready;await new Promise(r=>setTimeout(r,250));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true})()`, nil); err != nil {
 			return err
 		}
 		if err = measure(); err != nil {
@@ -441,11 +487,8 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 	}
 	scale := paperWidth * 96 / float64(width)
 	if options.Paper == "a4" {
-		// Keep complete chart containers together when they fit on one sheet.
-		// This only influences fragmentation: chart options, colors, fonts,
-		// geometry and resource contents are left as supplied by the user.
-		maxHeight := paperHeight * 96 / scale
-		expression := `(function(maxHeight){var seen=new Set();document.querySelectorAll('[_echarts_instance_],[data-highcharts-chart],.js-plotly-plot,canvas,svg,img').forEach(function(node){var root=node.closest('[_echarts_instance_],[data-highcharts-chart],.js-plotly-plot')||node;var rect=root.getBoundingClientRect();if(root===node&&(node.tagName.toLowerCase()==='canvas'||node.tagName.toLowerCase()==='svg')){var parent=node.parentElement;if(parent&&parent!==document.body){var pr=parent.getBoundingClientRect();if(pr.width>=rect.width-2&&pr.width<=rect.width+8&&pr.height>=rect.height&&pr.height<=maxHeight-2){root=parent;rect=pr;}}}if(!seen.has(root)&&rect.height>0&&rect.height<=maxHeight-2){seen.add(root);root.style.setProperty('break-inside','avoid','important');root.style.setProperty('page-break-inside','avoid','important');}});return seen.size;})(` + strconv.FormatFloat(maxHeight, 'f', 2, 64) + `)`
+		maxHeight := (paperHeight - 2*float64(pageInsetMM)/25.4) * 96 / scale
+		expression := htmlPrintScript + `({pageHeight:` + strconv.FormatFloat(maxHeight, 'f', 2, 64) + `})`
 		if err = evaluate(expression, nil); err != nil {
 			return err
 		}
@@ -461,7 +504,8 @@ func renderHTMLPDF(parent context.Context, doc htmlDocument, options htmlOptions
 	var printed struct {
 		Stream string `json:"stream"`
 	}
-	if err = call("Page.printToPDF", map[string]interface{}{"printBackground": true, "displayHeaderFooter": false, "paperWidth": paperWidth, "paperHeight": paperHeight, "scale": scale, "marginTop": 0, "marginBottom": 0, "marginLeft": 0, "marginRight": 0, "preferCSSPageSize": false, "transferMode": "ReturnAsStream"}, &printed); err != nil {
+	pageInset := float64(pageInsetMM) / 25.4
+	if err = call("Page.printToPDF", map[string]interface{}{"printBackground": true, "displayHeaderFooter": false, "paperWidth": paperWidth, "paperHeight": paperHeight, "scale": scale, "marginTop": pageInset, "marginBottom": pageInset, "marginLeft": 0, "marginRight": 0, "preferCSSPageSize": false, "transferMode": "ReturnAsStream"}, &printed); err != nil {
 		return err
 	}
 	if printed.Stream == "" {

@@ -42,32 +42,58 @@ def add_path(tar, name, source, mode=0o644):
     with source.open('rb') as stream:
         tar.addfile(info, stream)
 
-def build(arch, reuse_runtime=None):
+def copy_release_runtime(image, arch, base, runtime_meta, browser_meta):
+    """Read only the pinned runtime layer. Never import the old program or webpage."""
+    source = RELEASE['runtime_sources'][arch]
+    if sha(image) != source['archive_sha256']:
+        raise ValueError('Wrong source archive: expected '+source['file'])
+    layer = source['layer_sha256']+'/layer.tar'
+    manifests = {'opt/pdf-tool/runtime-manifest.json': runtime_meta,
+                 'opt/pdf-tool/html-runtime-manifest.json': browser_meta}
+    got = set()
+    with tarfile.open(image,'r|gz') as outer:
+        for item in outer:
+            if item.name == layer:
+                with base.open('wb') as dst:
+                    shutil.copyfileobj(outer.extractfile(item),dst,1024*1024)
+            elif item.name.endswith('/layer.tar'):
+                with tarfile.open(fileobj=outer.extractfile(item),mode='r|') as app:
+                    for m in app:
+                        if m.name in manifests:
+                            if json.load(app.extractfile(m)) != manifests[m.name]:
+                                raise ValueError('Runtime differs from the tagged source: '+m.name)
+                            got.add(m.name)
+    if got != set(manifests) or sha(base) != source['layer_sha256']:
+        raise ValueError('Runtime identity verification failed')
+
+def build(arch, reuse_runtime=None, base_image=None):
     root = WORK / arch
     root.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     runtime = PROJECT / 'exe' / '信创Linux' / '离线运行环境' / ('runtime-' + arch + '.tar.gz')
     manifest_file = runtime.with_name('runtime-' + arch + '.manifest.json')
     metadata = json.loads(manifest_file.read_text(encoding='utf-8'))
-    if sha(runtime) != metadata['runtime_sha256']:
-        raise ValueError('Offline runtime source hash mismatch')
     browser_archive = PROJECT/'制作资料/HTML引擎离线依赖'/('chromium-'+arch+'.tar.gz')
     browser_manifest = PROJECT/'源码/third_party/chromium'/(arch+'.json')
     browser_meta = json.loads(browser_manifest.read_text(encoding='utf-8'))
-    assert sha(browser_archive) == browser_meta['sha256']
     binary = WORK / 'bin' / ('pdf-tool-linux-' + arch)
     header = binary.read_bytes()[:64]
     if header[:4] != b'\x7fELF' or int.from_bytes(header[18:20], 'little') != {'amd64':62, 'arm64':183}[arch]:
         raise ValueError('Wrong executable architecture')
     base = root / 'runtime-layer.tar'
-    if reuse_runtime is not None:
+    if base_image is not None:
+        copy_release_runtime(base_image,arch,base,metadata,browser_meta)
+    elif reuse_runtime is not None:
         prior = json.loads(reuse_runtime.with_name('build-result.json').read_text(encoding='utf-8'))
         assert prior['architecture'] == arch
         assert prior['html_runtime_sha256'] == browser_meta['sha256']
+        assert prior['diff_ids'][0] == 'sha256:' + RELEASE['runtime_sources'][arch]['layer_sha256']
         assert 'sha256:' + sha(reuse_runtime) == prior['diff_ids'][0]
         if reuse_runtime.resolve() != base.resolve():
             shutil.copyfile(reuse_runtime, base)
     else:
+        if sha(runtime) != metadata['runtime_sha256'] or sha(browser_archive) != browser_meta['sha256']:
+            raise ValueError('Offline runtime source hash mismatch')
         original = root / 'original-runtime.tar'
         with gzip.open(runtime, 'rb') as src, original.open('wb') as dst:
             shutil.copyfileobj(src, dst, 1024 * 1024)
@@ -100,7 +126,7 @@ def build(arch, reuse_runtime=None):
             for key, member in sorted(final.items(), key=lambda pair: pair[1].offset):
                 member.name = key
                 target.addfile(member, source.extractfile(member) if member.isfile() else None)
-    if reuse_runtime is None:
+    if reuse_runtime is None and base_image is None:
         overlay = root/'html-runtime.tar'
         with gzip.open(browser_archive,'rb') as src, overlay.open('wb') as dst:
             shutil.copyfileobj(src,dst,1024*1024)
@@ -186,7 +212,7 @@ def build(arch, reuse_runtime=None):
         add_path(tar, app_sha+'/layer.tar', app)
     archive = OUT/(image_name+'.tar.gz')
     with raw.open('rb') as src, archive.open('wb') as dst:
-        with gzip.GzipFile(filename='', mode='wb', fileobj=dst, compresslevel=9, mtime=0) as gz:
+        with gzip.GzipFile(filename='', mode='wb', fileobj=dst, compresslevel=3, mtime=0) as gz:
             shutil.copyfileobj(src, gz, 1024 * 1024)
     digest = sha(archive)
     archive.with_name(archive.name+'.sha256').write_text(digest+'  '+archive.name+'\n',encoding='ascii')
@@ -209,6 +235,8 @@ def build(arch, reuse_runtime=None):
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('architecture', choices=['amd64','arm64'])
-    parser.add_argument('--reuse-runtime-layer', type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--reuse-runtime-layer', type=Path)
+    group.add_argument('--base-image', type=Path)
     args=parser.parse_args()
-    build(args.architecture, args.reuse_runtime_layer)
+    build(args.architecture, args.reuse_runtime_layer, args.base_image)

@@ -1,15 +1,7 @@
 name: Offline container smoke
 on:
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Release containing offline image archives
-        required: true
-        default: v1.4.1
-      verify_launcher:
-        description: Test bundled official launcher before rebuilding release images
-        type: boolean
-        default: false
+
 permissions:
   contents: read
 jobs:
@@ -23,37 +15,33 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       IMAGE_ARCH: ${{ matrix.arch }}
-      RELEASE_TAG: ${{ inputs.release_tag }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Download and verify release archive
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Build and verify native image from pinned runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
-          import hashlib, json, os, pathlib, re, urllib.request
-          tag=os.environ['RELEASE_TAG']
-          assert re.fullmatch(r'v1\.\d+\.\d+',tag)
-          release=json.loads(pathlib.Path('源码/container/release.json').read_text())
-          assert tag == 'v'+release['version']
-          stamp=release['build_time']
-          assert re.fullmatch(r'\d{14}',stamp)
-          alias='amd' if os.environ['IMAGE_ARCH']=='amd64' else os.environ['IMAGE_ARCH']
-          image='word-pdf-'+stamp+'-'+alias+'-'+release['version']
-          name=image+'.tar.gz'
-          with open(os.environ['GITHUB_ENV'],'a') as env:
-              env.write('IMAGE_FILE='+name+'\nIMAGE_NAME='+image+':latest'+'\n')
-          base='https://github.com/weiliang-muxue/pdf-converter/releases/download/'+tag+'/'
-          for filename in [name,name+'.sha256']:
-              urllib.request.urlretrieve(base+filename,filename)
-          expected=pathlib.Path(name+'.sha256').read_text().split()[0]
-          with open(name,'rb') as stream:
-              assert hashlib.file_digest(stream,'sha256').hexdigest()==expected
-          print('Verified',name,expected)
-          PY
+          metadata=源码/container/release.json
+          version=$(jq -r '.version' "$metadata")
+          asset=$(jq -r --arg arch "$IMAGE_ARCH" '.runtime_sources[$arch].release_asset' "$metadata")
+          gh api -H 'Accept: application/octet-stream' "/repos/$GITHUB_REPOSITORY/releases/assets/$asset" > base.tar.gz
+          mkdir -p "临时文件/container-v$version/bin"
+          (cd 源码 && CGO_ENABLED=0 go build -mod=vendor -trimpath -ldflags "-s -w" -o "../临时文件/container-v$version/bin/pdf-tool-linux-$IMAGE_ARCH" .)
+          python3 源码/tools/build_container_images.py "$IMAGE_ARCH" --base-image base.tar.gz
+          info="临时文件/container-v$version/$IMAGE_ARCH/build-result.json"
+          archive="成果/K8S镜像-v$version/$(jq -r '.archive' "$info")"
+          python3 源码/tools/verify_container_image.py "$archive" "$IMAGE_ARCH"
+          echo "IMAGE_FILE=$archive" >> "$GITHUB_ENV"
+          echo "IMAGE_NAME=$(jq -r '.tag' "$info")" >> "$GITHUB_ENV"
       - name: Import image and build smoke client
         run: |
           docker load -i "${IMAGE_FILE}"
@@ -69,7 +57,7 @@ jobs:
         run: |
           docker run -d --name pdf-smoke --network none \
             --cap-drop ALL --security-opt no-new-privileges \
-            pdf-smoke-test ${{ inputs.verify_launcher && '--standalone --listen 0.0.0.0:8080 --office /usr/lib/libreoffice/program/oosplash' || '' }}
+            pdf-smoke-test
           test "$(docker inspect -f '{{len .Mounts}}' pdf-smoke)" = 0
           docker exec pdf-smoke /opt/pdf-smoke-client
           docker stop --time 400 pdf-smoke

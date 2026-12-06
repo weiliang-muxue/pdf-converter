@@ -48,6 +48,25 @@ func TestStandaloneRoutesAndIsolation(t *testing.T) {
 	}
 }
 
+func TestDesktopHTMLReadyWithoutOffice(t *testing.T) {
+	a := testApp(t)
+	a.standalone, a.desktop, a.htmlInitialized = true, true, true
+	w := httptest.NewRecorder()
+	a.handler().ServeHTTP(w, httptest.NewRequest("GET", "/readyz", nil))
+	if w.Code != 200 {
+		t.Fatalf("local HTML requires Office: %s", w.Body.String())
+	}
+	a.desktop = false
+	w = httptest.NewRecorder()
+	a.handler().ServeHTTP(w, httptest.NewRequest("GET", "/readyz", nil))
+	if w.Code != 503 {
+		t.Fatal("container must still require both engines")
+	}
+	if err := run("0.0.0.0:0", false, true, "", true); err == nil {
+		t.Fatal("desktop exposed outside loopback")
+	}
+}
+
 func TestStandaloneCrossSiteRequests(t *testing.T) {
 	a := testApp(t)
 	a.standalone = true

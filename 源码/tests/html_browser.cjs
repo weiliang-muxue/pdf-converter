@@ -24,7 +24,7 @@ let browser;
   const html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:Arial}h1{background:#167caa;color:white;padding:40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid div{background:#ffcc55;height:200px}.next{break-before:page}</style><h1>HTML 中文报告 FIRST</h1><div class="grid"><div>LEFT</div><div>RIGHT</div></div><h1 class="next">SECOND PAGE</h1>';
   const inputs = [{ name:'中文报告.html',mimeType:'text/html',buffer:Buffer.from(html) },{name:'second.htm',mimeType:'text/html',buffer:Buffer.from('<!doctype html><h1>SECOND DOCUMENT</h1>')}];
   async function upload(files){ await page.locator('#fileInput').setInputFiles(files); await page.waitForFunction(() => !document.body.classList.contains('busy')); }
-  async function convert(){ await page.locator('#convertBtn').click(); await page.locator('#htmlResults').waitFor({state:'visible',timeout:300000}); await page.waitForFunction(() => !document.body.classList.contains('busy')); }
+  async function convert(){ await page.locator('#htmlResults').waitFor({state:'visible',timeout:300000}); await page.waitForFunction(() => !document.body.classList.contains('busy')); }
   async function download(locator,name){const promise=page.waitForEvent('download');await locator.click();const d=await promise;assert.equal(await d.failure(),null);await d.saveAs(path.join(output,name||d.suggestedFilename()));return d.suggestedFilename();}
   await upload(inputs); assert.equal(await page.locator('.file-row').count(),2);await convert();
   assert.equal(await page.locator('#htmlResultSummary').textContent(),'已生成 2 / 2 个 PDF');
@@ -41,7 +41,8 @@ let browser;
     assert.equal(await page.getByRole('link',{name:'下载 extra.pdf'}).count(),1);
     await download(page.getByRole('link',{name:'下载 archive.pdf'}),name+'.pdf');check(name+' retains bundled CSS, SVG, scripts and relative paths');
   }
-  await page.locator('#clearBtn').click();await upload(inputs[1]);await page.locator('#htmlPaper').selectOption('long');await convert();await download(page.getByRole('link',{name:'下载 second.pdf'}),'HTML长页.pdf');check('optional original-width long page');
+  await page.locator('#clearBtn').click();await upload(inputs[1]);await convert();
+  await require('./html_api.cjs')(page,base,inputs[1],{paper:'long'},'second.pdf',path.join(output,'HTML长页.pdf'));check('long page API');
   await page.route(base+'**',r=>r.abort());await download(page.getByRole('link',{name:'下载 second.pdf'}),'离线再次下载.pdf');check('downloads work with the service unreachable after conversion');
   await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:path.join(output,'HTML批量-手机.png'),fullPage:true});check('mobile layout has no horizontal overflow');
   assert.deepEqual(errors,[]);assert(requests.filter(x=>x.method==='POST').every(x=>x.url===base+'word-api/html'));

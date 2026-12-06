@@ -141,7 +141,7 @@ func loadHTMLZip(ctx context.Context, input, dir string, remaining int64) (map[s
 	return assets, names, nil
 }
 func readHTMLBatch(ctx context.Context, w http.ResponseWriter, r *http.Request, dir string) ([]htmlDocument, htmlOptions, error) {
-	options := htmlOptions{Paper: "a4", Width: 1280, WaitMS: 1000}
+	options := htmlOptions{Paper: "a4", Width: 0, WaitMS: 1000}
 	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+(1<<20))
 	reader, err := r.MultipartReader()
 	if err != nil {
@@ -232,7 +232,7 @@ func readHTMLBatch(ctx context.Context, w http.ResponseWriter, r *http.Request, 
 	if len(docs) == 0 {
 		return nil, options, errors.New("没有找到 HTML 文件")
 	}
-	if (options.Paper != "a4" && options.Paper != "long") || options.Width < 600 || options.Width > 2400 || options.WaitMS < 0 || options.WaitMS > 10000 {
+	if (options.Paper != "a4" && options.Paper != "long") || (options.Width != 0 && (options.Width < 600 || options.Width > 2400)) || options.WaitMS < 0 || options.WaitMS > 10000 {
 		return nil, options, errors.New("页面设置无效：宽度 600–2400 像素，等待 0–10000 毫秒")
 	}
 	seen := map[string]bool{}

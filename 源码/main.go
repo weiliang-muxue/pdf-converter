@@ -30,7 +30,21 @@ import (
 //go:embed web/*
 var assets embed.FS
 
-var version = "1.0.3"
+//go:embed container/release.json
+var releaseMetadata []byte
+
+var version = func() string {
+	var release struct {
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(releaseMetadata, &release); err != nil || release.Version == "" {
+		panic("invalid embedded release version")
+	}
+	return release.Version
+}()
+
+// The Windows desktop build opens a local browser and tracks its tabs.
+var desktopDefault = "false"
 
 const maxUpload = 200 << 20
 
@@ -46,6 +60,9 @@ type application struct {
 	standalone, standaloneReady bool
 	draining                    bool
 	htmlInitialized             bool
+	initializing                bool
+	desktop                     bool
+	pages                       *desktopPages
 	mu                          sync.Mutex
 	results                     map[string]result
 	busy                        chan struct{}
@@ -64,17 +81,10 @@ func main() {
 	listen := flag.String("listen", "127.0.0.1:0", "监听地址，服务器示例 0.0.0.0:8080")
 	serverMode := flag.Bool("server", false, "服务器模式，不自动打开浏览器")
 	standalone := flag.Bool("standalone", false, "独立容器网页及无状态 Word 接口")
+	desktop := flag.Bool("desktop", desktopDefault == "true", "本地 HTML 转 PDF，自动打开浏览器")
 	noBrowser := flag.Bool("no-browser", false, "不自动打开浏览器")
 	office := flag.String("office", "", "LibreOffice soffice 可执行文件完整路径")
 	showVersion := flag.Bool("version", false, "显示版本")
-	setup := flag.Bool("setup-nginx", false, "自动配置已部署 PDF 网页的 Nginx 代理")
-	nginxExe := flag.String("nginx", "", "Nginx 可执行文件")
-	nginxPrefix := flag.String("nginx-prefix", "", "Nginx prefix")
-	nginxConfig := flag.String("nginx-config", "", "Nginx 主配置文件")
-	nginxTemplate := flag.String("nginx-template", "", "Word 代理配置模板")
-	nginxBackups := flag.String("nginx-backups", "", "Nginx 备份目录")
-	sitePath := flag.String("site-path", "", "可选：限定网页地址前缀")
-	wordPort := flag.Int("word-port", 8787, "Word 内部服务端口")
 	checkService := flag.Bool("check-service", false, "检查本机 Word 后台是否就绪")
 	flag.Parse()
 	if *checkService {
@@ -85,19 +95,14 @@ func main() {
 		fmt.Println("Word service ready")
 		return
 	}
-	if *setup {
-		err := setupNginx(nginxOptions{executable: *nginxExe, prefix: *nginxPrefix, config: *nginxConfig, template: *nginxTemplate, token: os.Getenv("PDF_TOOL_TOKEN"), sitePath: *sitePath, port: *wordPort, backupDir: *nginxBackups})
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		return
-	}
 	if *showVersion {
 		fmt.Printf("PDF Tool %s %s/%s %s\n", version, runtime.GOOS, runtime.GOARCH, runtime.Version())
 		return
 	}
-	if *standalone {
+	if *desktop {
+		*standalone = true
+		*serverMode = false
+	} else if *standalone {
 		*serverMode = true
 		*noBrowser = true
 	}
@@ -133,6 +138,12 @@ func run(address string, serverMode, noBrowser bool, office string, standalone b
 	workCtx, stopWork := context.WithCancel(context.Background())
 	defer stopWork()
 	a := &application{token: token, root: root, office: findOffice(office), serverMode: serverMode, standalone: standalone, results: map[string]result{}, busy: make(chan struct{}, 1), stop: cancel}
+	a.desktop = standalone && !serverMode
+	a.initializing = standalone
+	if a.desktop {
+		a.pages = &desktopPages{stop: cancel}
+		defer a.pages.close()
+	}
 	ln, err := net.Listen("tcp", address)
 	if err != nil {
 		return fmt.Errorf("无法启动服务：%w", err)
@@ -146,12 +157,22 @@ func run(address string, serverMode, noBrowser bool, office string, standalone b
 	launchURL := "http://" + urlHost + "/#token=" + url.QueryEscape(token)
 	if standalone {
 		launchURL = "http://" + urlHost + "/"
+		if a.desktop {
+			launchURL += "#html"
+		}
 	}
-	fmt.Printf("PDF Tool %s\n地址: %s\n远程访问请把 127.0.0.1 替换为服务器 IP。\n", version, launchURL)
+	if a.desktop {
+		fmt.Printf("PDF 工具 %s\n地址: %s\n", version, launchURL)
+	} else {
+		fmt.Printf("PDF Tool %s\n地址: %s\n远程访问请把 127.0.0.1 替换为服务器 IP。\n", version, launchURL)
+	}
 	if !serverMode {
 		// A visible fallback URL for desktop builds with no console.
 		_ = os.WriteFile(filepath.Join(root, "打开地址.txt"), []byte(launchURL), 0600)
 		if !noBrowser {
+			if a.pages != nil {
+				a.pages.startTimer(90 * time.Second)
+			}
 			if err := openBrowser(launchURL); err != nil {
 				ln.Close()
 				return fmt.Errorf("无法打开浏览器，请手动访问 %s：%w", launchURL, err)
@@ -162,7 +183,15 @@ func run(address string, serverMode, noBrowser bool, office string, standalone b
 	go func() { done <- srv.Serve(ln) }()
 	go a.cleanup(workCtx)
 	if standalone {
-		go a.initializeStandalone(workCtx)
+		initialized := make(chan struct{})
+		go func() {
+			defer close(initialized)
+			a.initializeStandalone(workCtx)
+		}()
+		defer func() {
+			stopWork()
+			<-initialized
+		}()
 	}
 	select {
 	case err := <-done:
@@ -171,7 +200,10 @@ func run(address string, serverMode, noBrowser bool, office string, standalone b
 		}
 	case <-ctx.Done():
 		grace := 10 * time.Second
-		if standalone {
+		if a.desktop {
+			stopWork()
+		}
+		if standalone && !a.desktop {
 			a.mu.Lock()
 			a.draining = true
 			a.mu.Unlock()
@@ -251,7 +283,10 @@ func (a *application) status(w http.ResponseWriter, r *http.Request) {
 	if !requireMethod(w, r, "GET") {
 		return
 	}
-	writeJSON(w, 200, map[string]interface{}{"version": version, "wordReady": a.wordReady(), "htmlReady": a.htmlReady(), "directDownload": a.standalone, "server": a.serverMode, "platform": runtime.GOOS + "/" + runtime.GOARCH, "maxMB": 200,
+	a.mu.Lock()
+	initializing := a.initializing
+	a.mu.Unlock()
+	writeJSON(w, 200, map[string]interface{}{"version": version, "wordReady": a.wordReady(), "htmlReady": a.htmlReady(), "initializing": initializing, "desktop": a.desktop, "directDownload": a.standalone, "server": a.serverMode, "platform": runtime.GOOS + "/" + runtime.GOARCH, "maxMB": 200,
 		"system": hostLabel("PDF_HOST_OS", runtime.GOOS), "architecture": hostLabel("PDF_HOST_ARCH", runtime.GOARCH), "engineTarget": hostLabel("PDF_ENGINE_VARIANT", "")})
 }
 

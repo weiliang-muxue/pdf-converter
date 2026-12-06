@@ -107,11 +107,11 @@ let browser;
   assert.match(await page.locator('#message').textContent(), /已取消/);
   assert.equal((await names()).length, 3);
   check('Corrupt image errors and cancellation preserve editable list');
-  assert.equal(requests.filter(x => x.url.includes('/word-api/')).length, 0);
-  check('ZIP and image conversion made no backend requests');
+  assert.equal(requests.filter(x => x.method === 'POST' && x.url.includes('/word-api/')).length, 0);
+  check('ZIP and image conversion made no conversion requests');
   await require('./pdf_merge_browser.cjs')({ page, fixtures, output, check });
-  assert.equal(requests.filter(x => x.url.includes('/word-api/')).length, 0);
-  check('PDF merge completed with no backend requests');
+  assert.equal(requests.filter(x => x.method === 'POST' && x.url.includes('/word-api/')).length, 0);
+  check('PDF merge completed with no conversion requests');
   await page.locator('#zipTab').click();
   for (const [archive, pdf] of [['数字照片.rar','RAR数字排序.pdf'],['数字照片-rar5.rar','RAR5数字排序.pdf'],['数字照片.7z','7Z数字排序.pdf']]) {
     await upload(archive);

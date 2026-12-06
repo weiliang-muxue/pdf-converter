@@ -27,9 +27,20 @@ def verify(name,expected,pages=None,long=False):
         if i==0 and name not in ['second.pdf','HTML长页.pdf','离线再次下载.pdf']:
             # The desktop grid remains two columns after scaling to A4.
             w,h=im.size
-            for x,y,color in [(0.9,0.04,(22,124,170)),(0.2,0.13,(255,204,85)),(0.8,0.13,(255,204,85))]:
-                pixel=im.getpixel((int(w*x),int(h*y)))
-                assert max(abs(a-b) for a,b in zip(pixel,color))<15,(name,x,y,pixel,color)
+            def matches(x,y,color):
+                pixel=im.getpixel((int(w*x),y))
+                return max(abs(a-b) for a,b in zip(pixel,color))<15
+            # A4 reading layout gives the heading more physical height than the
+            # 1280px desktop layout. Locate the actual header, then require a
+            # continuous band containing both grid columns and the gap between.
+            header=[y for y in range(h//2) if matches(.9,y,(22,124,170))]
+            assert len(header)>=12,(name,'header background missing')
+            run=0
+            for y in range(header[-1]+1,h//2):
+                yellow=(255,204,85)
+                run=run+1 if matches(.2,y,yellow) and matches(.8,y,yellow) and not matches(.5,y,yellow) else 0
+                if run>=12: break
+            assert run>=12,(name,'missing two-column grid below header')
             checks.append(name+': rendered background colors and two-column grid')
         bitmap.close();page.close()
     doc.close()
@@ -38,6 +49,6 @@ verify('second.pdf',['SECOND DOCUMENT'],1)
 for name in ['html.zip.pdf','html-rar4.rar.pdf','html-rar5.rar.pdf','html.7z.pdf']:
     verify(name,['ARCHIVE STYLED','LEFT','RIGHT','LOCAL SCRIPT READY'],1)
 verify('HTML长页.pdf',['SECOND DOCUMENT'],1,True)
-verify('离线再次下载.pdf',['SECOND DOCUMENT'],1,True)
+verify('离线再次下载.pdf',['SECOND DOCUMENT'],1)
 (root/'html-pdf-verification.json').write_text(json.dumps({'checks':checks,'passed':True},ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps({'html_pdf_checks':len(checks),'passed':True}))

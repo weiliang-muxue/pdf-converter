@@ -7,9 +7,12 @@ import (
 	"encoding/json"
 	"io"
 	"mime/multipart"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
+	"sync/atomic"
 	"testing"
 )
 
@@ -117,6 +120,32 @@ func TestHTMLBrowserBatch(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(dir, name), found[name], 0600); err != nil {
 				t.Fatal(err)
 			}
+		}
+	}
+}
+
+func TestDesktopRendererOffline(t *testing.T) {
+	if runtime.GOOS != "windows" || os.Getenv("PDF_TOOL_HTML_ENGINE") == "" {
+		t.Skip("requires Windows browser")
+	}
+	var hits int32
+	canary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { atomic.AddInt32(&hits, 1) }))
+	defer canary.Close()
+	files := map[string][]byte{
+		"local.html":    []byte(`<meta charset=utf-8><p>本地报告</p><script>if(navigator.onLine) throw Error('expected offline renderer')</script>`),
+		"external.html": []byte(`<img src="` + canary.URL + `/external.png">`),
+	}
+	got := htmlResults(t, htmlUpload(t, files, `{"waitMS":0}`))
+	var report htmlReport
+	if err := json.Unmarshal(got["转换结果.json"], &report); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(got["local.pdf"], []byte("%PDF-")) || len(report.Results) != 2 || atomic.LoadInt32(&hits) != 0 {
+		t.Fatalf("offline conversion failed: %s; unexpected remote hits: %d", got["转换结果.json"], hits)
+	}
+	for _, item := range report.Results {
+		if item.Name == "external.html" && (item.Error == "" || item.Output != "") {
+			t.Fatal("external asset was accepted")
 		}
 	}
 }

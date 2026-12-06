@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>HTML 转 PDF 分页检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#18324e;font:16px/1.6 'Microsoft YaHei',sans-serif}main{margin:24px auto;padding:24px;max-width:1200px;background:#fff;border-radius:16px}h1{font-size:26px}h2{font-size:22px;margin:24px 0 18px}.analysis-box{border-left:3px solid #77a9eb;border-radius:9px;background:#f7faff;padding:18px 24px;margin:20px 0}.analysis-box p{margin:0}.red{color:#ed3030;font-weight:bold}.blue{color:#075aba;font-weight:bold}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat-card{border-left:3px solid #1687ef;border-radius:9px;padding:16px;background:#fff;box-shadow:0 1px 6px #ddd}.stat-card strong{display:block;color:#1565c0;font-size:25px}.chart-card{margin:20px 0;border:1px solid #eee;border-radius:10px;padding:18px}.chart-card h3{text-align:center;margin:0 0 15px}.chart{width:100%;height:240px}.legend{background:#f7faff;border:1px solid #dae9ff;border-radius:6px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls{position:fixed;bottom:16px;right:18px}.quick-nav{position:fixed;right:4px;top:40%;width:32px;height:110px;background:#aabbdd}.forced{break-before:page}.oversized{break-inside:avoid}.spacer{height:700px;background:linear-gradient(#f3f6fa,#e6effb);padding:16px}
+</style><main>
+<h1>打印与网页阅读检查 / PRINT REPORT</h1>
+<p>正文保持中文、数字与颜色。分析内容应清晰可读。</p>
+<div class="spacer">上方已有内容 / PRECEDING CONTENT</div>
+<section class="oversized"><h2>一、执法办案质态监测情况 / SECTION ONE</h2>
+<div class="analysis-box"><p>板块总体分析 / ANALYSIS START<br>全国 <b>50</b> 个重点城市 <span class="blue">处罚结案案件组卷率</span> 平均 <b>92.23%</b>，最高 <span class="red">长沙 99.94%</span>，最低 <span class="red">上饶 61.84%</span>。城市间极差 <b>1.62 倍</b>，需分类施策。<br>ANALYSIS END</p></div>
+<div class="cards"><div class="stat-card">受案 CARD A<strong>82.93 万</strong>增长 3.56%</div><div class="stat-card">立案 CARD B<strong>12.67 万</strong>增长 9.8%</div><div class="stat-card">不予立案 CARD C<strong>4.82 万</strong>增长 32.5%</div><div class="stat-card">破案 CARD D<strong>8.71 万</strong>增长 12.24%</div></div>
+<div class="chart-card"><h3>移诉结案周期 / CHART TITLE</h3><svg class="chart" viewBox="0 0 650 240"><path d="M25 210H625M25 20V210" stroke="#8794a5" fill="none"/><rect x="75" y="80" width="85" height="130" fill="#3366dd"/><rect x="235" y="40" width="85" height="170" fill="#009988"/><rect x="395" y="110" width="85" height="100" fill="#cc2244"/><text x="285" y="235" font-size="14">CHART BOTTOM</text></svg><div class="legend"><span>保险诈骗 LEGEND A 2.37%</span><span>非法经营烟草制品 LEGEND B 2.32%</span><span>其他 LEGEND END 17.04%</span></div></div>
+<div class="analysis-box"><p>月度波动 / MONTHLY START<br>统计卡片、分析文字、图表标题和图例应保持完整。这里模拟包含多行内容的分析说明，检查跨页时不会只留下半张卡片。<br>MONTHLY END</p></div>
+<div class="spacer">后续内容 / FOLLOWING CONTENT</div></section>
+<h2 class="forced">二、明确换页 / EXPLICIT PAGE</h2><p>用户设置的明确分页保留。END REPORT</p>
+</main><button class="quick-nav" aria-label="快捷导航">NAV HANDLE</button><div class="controls"><button>查看 pdf 版本</button><button>打印版</button></div></html>

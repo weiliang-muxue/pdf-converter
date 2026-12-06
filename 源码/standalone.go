@@ -31,6 +31,9 @@ func (a *application) wordReady() bool {
 
 func (a *application) standaloneHandler() http.Handler {
 	mux := http.NewServeMux()
+	if a.desktop && a.pages != nil {
+		mux.HandleFunc("/desktop/page", a.sameOrigin(a.pages.serve))
+	}
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		if !requireMethod(w, r, "GET") {
 			return
@@ -44,7 +47,7 @@ func (a *application) standaloneHandler() http.Handler {
 		a.mu.Lock()
 		draining := a.draining
 		a.mu.Unlock()
-		if draining || !a.wordReady() || !a.htmlReady() {
+		if draining || (!a.desktop && !a.wordReady()) || !a.htmlReady() {
 			fail(w, 503, "转换引擎正在初始化、初始化失败或服务正在退出")
 			return
 		}
@@ -80,7 +83,7 @@ func (a *application) standaloneHandler() http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'")
 		mux.ServeHTTP(w, r)
 	})
 }
@@ -139,13 +142,25 @@ func writeProbeWord(path string) error {
 }
 
 func (a *application) initializeStandalone(ctx context.Context) {
+	defer func() {
+		a.mu.Lock()
+		a.initializing = false
+		a.mu.Unlock()
+	}()
 	if err := a.probeHTML(ctx); err != nil {
 		log.Printf("HTML startup conversion failed: %v", err)
 	} else {
 		a.mu.Lock()
 		a.htmlInitialized = true
 		a.mu.Unlock()
-		log.Print("HTML startup conversion passed")
+		if a.desktop {
+			log.Print("本机 HTML 转 PDF 已就绪")
+		} else {
+			log.Print("HTML startup conversion passed")
+		}
+	}
+	if a.desktop && a.office == "" {
+		return
 	}
 	if err := a.probeOffice(ctx); err != nil {
 		log.Printf("Word startup conversion failed: %v", err)

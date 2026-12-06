@@ -11,6 +11,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -28,6 +29,13 @@ type archiveEntry struct {
 func archiveEngine() string {
 	if configured := os.Getenv("PDF_TOOL_ARCHIVER"); configured != "" {
 		return configured
+	}
+	if runtime.GOOS == "windows" {
+		exe, _ := os.Executable()
+		candidate := filepath.Join(filepath.Dir(exe), "7zip", "7z.exe")
+		if st, err := os.Stat(candidate); err == nil && !st.IsDir() {
+			return candidate
+		}
 	}
 	return "/opt/pdf-tool/7zzs"
 }

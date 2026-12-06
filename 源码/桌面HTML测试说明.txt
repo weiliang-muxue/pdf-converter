@@ -1,0 +1,9 @@
+PDF 文件工坊 · Windows x64
+
+完整解压 ZIP，双击 HTML转PDF.exe。工具会在本机浏览器打开。保留同目录的 LibreOffice、7zip 和许可证文件夹。关闭最后一个工具标签页后，程序约 5 秒退出。
+
+进入「HTML 转 PDF」，选择 HTML/HTM 或含网页和资源的 ZIP、RAR、7Z。程序自动等待图表绘制，生成适合打印的 A4 PDF。每份结果可下载或打印。网页版面的脚本、字体和图片应内嵌或随压缩包提供。HTML 渲染使用本机已安装的 Google Chrome 或 Microsoft Edge。
+
+顶部标签可切换到图片压缩包转 PDF、多图转 PDF、Word 转 PDF、多个 PDF 合并。Word 使用包内的 LibreOffice。
+
+文件由本机的浏览器和转换进程处理。浏览器地址 127.0.0.1 指向这台电脑。
