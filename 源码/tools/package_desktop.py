@@ -37,8 +37,15 @@ def package(office_archive, seven_zip):
                 continue
             dest = out / 'LibreOffice' / entry.filename[len(prefix):]
             dest.parent.mkdir(parents=True, exist_ok=True)
-            with src.open(entry) as payload, dest.open('wb') as target:
+            if dest.exists():
+                with src.open(entry) as payload:
+                    if hashlib.file_digest(payload, 'sha256').hexdigest() == digest(dest):
+                        files.append(dest)
+                        continue
+            pending = dest.with_suffix(dest.suffix + '.part')
+            with src.open(entry) as payload, pending.open('wb') as target:
                 shutil.copyfileobj(payload, target)
+            pending.replace(dest)
             files.append(dest)
     if out/'LibreOffice/program/soffice.exe' not in files:
         raise ValueError('Missing Word conversion engine')
