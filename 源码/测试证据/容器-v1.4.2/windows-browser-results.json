@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-07T03:47:56.323Z",
+  "browser": "158.0.4370.45",
+  "checks": [
+    "ZIP numeric order 1, 2, 3, 10 and downloadable PDF",
+    "Invalid, encrypted, traversal, oversized and corrupt ZIP rejected; previous list preserved",
+    "Manual selection order, up button, page-number move and drag reorder",
+    "Numeric sort and remove",
+    "Transparent PNG, EXIF-rotated JPEG and WebP; original paper dimensions",
+    "Corrupt image errors and cancellation preserve editable list",
+    "ZIP and image conversion made no conversion requests",
+    "PDF merge: repeated selection, file page counts, up button, sequence input, drag and Blob download",
+    "Invalid, encrypted, form, empty, oversized-page and duplicate PDFs rejected without losing existing files or result",
+    "PDF numeric sort, remove, regenerated result and four-tab mobile layout",
+    "Real PDF worker cancellation preserves files and a fresh merge succeeds afterwards",
+    "PDF merge completed with no conversion requests",
+    "数字照片.rar: extracted, naturally sorted, PDF downloaded",
+    "数字照片-rar5.rar: extracted, naturally sorted, PDF downloaded",
+    "数字照片.7z: extracted, naturally sorted, PDF downloaded",
+    "Encrypted 7Z rejected and previous images preserved",
+    "DOCX returned in the same request as a browser Blob, without download token",
+    "PDF download works without any server request; no Pod affinity or retained file required",
+    "No JavaScript errors or external network requests"
+  ],
+  "errors": [],
+  "external": [],
+  "requestCount": 39
+}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "browser": "158.0.4370.45",
+  "nativePrintPreview": false,
+  "checks": [
+    "desktop HTML default tab",
+    "A4 readable/default, original-width, landscape, long-page",
+    "download",
+    "Print button loads the generated PDF in a local frame"
+  ],
+  "manual": [
+    "native print dialog and physical printer"
+  ],
+  "errors": []
+}

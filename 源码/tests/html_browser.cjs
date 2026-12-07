@@ -23,7 +23,9 @@ let browser;
   assert.equal(await page.locator('#fileInput').getAttribute('accept'), '.html,.htm,.zip,.rar,.7z');
   const html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:Arial}h1{background:#167caa;color:white;padding:40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid div{background:#ffcc55;height:200px}.next{break-before:page}</style><h1>HTML 中文报告 FIRST</h1><div class="grid"><div>LEFT</div><div>RIGHT</div></div><h1 class="next">SECOND PAGE</h1>';
   const inputs = [{ name:'中文报告.html',mimeType:'text/html',buffer:Buffer.from(html) },{name:'second.htm',mimeType:'text/html',buffer:Buffer.from('<!doctype html><h1>SECOND DOCUMENT</h1>')}];
-  async function upload(files){ await page.locator('#fileInput').setInputFiles(files); await page.waitForFunction(() => !document.body.classList.contains('busy')); }
+  // Upload now starts conversion automatically; wait for the complete batch,
+  // including browser startup on Windows, rather than the 20-second UI timeout.
+  async function upload(files){ await page.locator('#fileInput').setInputFiles(files); await page.waitForFunction(() => !document.body.classList.contains('busy'), null, {timeout:360000}); }
   async function convert(){ await page.locator('#htmlResults').waitFor({state:'visible',timeout:300000}); await page.waitForFunction(() => !document.body.classList.contains('busy')); }
   async function download(locator,name){const promise=page.waitForEvent('download');await locator.click();const d=await promise;assert.equal(await d.failure(),null);await d.saveAs(path.join(output,name||d.suggestedFilename()));return d.suggestedFilename();}
   await upload(inputs); assert.equal(await page.locator('.file-row').count(),2);await convert();

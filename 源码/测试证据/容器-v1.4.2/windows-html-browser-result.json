@@ -1,0 +1,85 @@
+{
+  "checks": [
+    "multiple HTMLs yield separate PDFs with unchanged basenames and A4 default",
+    "one broken HTML does not discard other successful PDFs",
+    "colliding output names are rejected",
+    "html.zip retains bundled CSS, SVG, scripts and relative paths",
+    "html-rar4.rar retains bundled CSS, SVG, scripts and relative paths",
+    "html-rar5.rar retains bundled CSS, SVG, scripts and relative paths",
+    "html.7z retains bundled CSS, SVG, scripts and relative paths",
+    "long page API",
+    "downloads work with the service unreachable after conversion",
+    "mobile layout has no horizontal overflow"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/assets/style.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/assets/jszip.min.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/assets/core.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/assets/pdf-merge.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/assets/app.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/word-api/status"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/word-api/status"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/word-api/status"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18895/word-api/status"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18895/word-api/html"
+    }
+  ]
+}

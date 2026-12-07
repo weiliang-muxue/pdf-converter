@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "version": "1.4.2",
+  "validated_on": "2026-12-07",
+  "source_commit": "b21fc59feadb3e2d5bc70efc7c33de2697865fc7",
+  "application_sources_changed": false,
+  "windows_archive": "PDF工具-Windows-x64-v1.4.2.zip",
+  "windows_archive_sha256": "64db3ba98caf14ec22e39242f3cbc3dd8154c512ccbc1cd2f6db965b90ea7c7d",
+  "windows_exe_sha256": "14312a46db979072a0f8b2ad3b28bf957f9aa49a31a85cec82fad5c2183512ac",
+  "windows_archive_contains_tested_exe": true,
+  "windows_pe": "x64 GUI",
+  "windows_build_toolchain": "go1.20.14",
+  "linux_build_toolchain": "go1.27.4",
+  "windows_host": "Windows-10-10.0.19045-SP0",
+  "windows_browser": "Microsoft Edge 158.0.4370.45",
+  "windows_checks": {
+    "browser-results.json": 19,
+    "html-browser-result.json": 10,
+    "chart-browser-result.json": 5,
+    "desktop-ui.json": 4,
+    "pdf-results.json": 10,
+    "html-pdf-verification.json": 13,
+    "chart-pdf-verification.json": 15,
+    "pdf-validation.json": 4
+  },
+  "windows_lifecycle_and_pagination": true,
+  "visual_inspection": {
+    "passed": true,
+    "files": [
+      "图表-A4-page1.png",
+      "图表-A4-page2.png",
+      "图表-长页-page1.png",
+      "EXE界面.png"
+    ],
+    "details": "Pie leaders and outer labels, original colors, complete line/bar/Canvas charts and footer icons; Canvas moves whole to next A4 sheet."
+  },
+  "native_ci": "https://github.com/weiliang-muxue/pdf-converter/actions/runs/47629973449",
+  "native_jobs": [
+    {
+      "name": "smoke (amd64, ubuntu-24.04)",
+      "conclusion": "success",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/actions/runs/47629973449/job/146020027185"
+    },
+    {
+      "name": "smoke (arm64, ubuntu-24.04-arm)",
+      "conclusion": "success",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/actions/runs/47629973449/job/146020027407"
+    }
+  ],
+  "images": [
+    {
+      "architecture": "amd64",
+      "archive": "word-pdf-20261206162000-amd-1.4.2.tar.gz",
+      "sha256": "1dc9c4b819a4622f5e67faea9e15c56713e75133f6168bce5f634a2100c3b41f",
+      "image_id": "sha256:1e9856a628caece54e46e77bb11d819d44d3f3677402e8b00050d58f902e75e7",
+      "byte_identical_to_native_ci": true
+    },
+    {
+      "architecture": "arm64",
+      "archive": "word-pdf-20261206162000-arm64-1.4.2.tar.gz",
+      "sha256": "c5ad978356f2679dffd561f5a77f6beed939d9084af94c8ccb0b39f3a59031b8",
+      "image_id": "sha256:ed7b99c190fd8e1832621107f788f135c14c41e7f76f4bb24df367bedc835077",
+      "byte_identical_to_native_ci": true
+    }
+  ],
+  "test_harness_change": "Allow 360 seconds for the complete automatically started HTML batch on Windows; assertions unchanged.",
+  "test_environment_note": "Word startup timed out under earlier long project temp path/load; the complete final run used the short E-drive temp path E:/CodeXWork/.codex-data/tmp/pdf142 and passed startup and DOCX conversion.",
+  "scope_limits": [
+    "Actual Windows 7 hardware was not tested.",
+    "Native printer dialog and physical printer were not tested.",
+    "Customer Kubernetes/SLB environment was not accessed.",
+    "Synthetic HTML fixtures verified; customer HTML files were not provided."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "scope": [
+    "two tabs and refresh keep EXE running",
+    "closing last tab exits EXE",
+    "A4 grid/flex cards, note headings and chart legends stay together"
+  ],
+  "office": "disabled only for lifecycle and pagination checks; real Word tested separately"
+}

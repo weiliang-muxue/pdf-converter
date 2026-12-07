@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "file": "A4-readable",
+      "pages": 4,
+      "controls_hidden": true,
+      "content_groups_intact": true,
+      "text_preserved": true
+    },
+    {
+      "file": "A4-original",
+      "pages": 3,
+      "controls_hidden": true,
+      "content_groups_intact": true,
+      "text_preserved": true
+    },
+    {
+      "file": "A4-landscape",
+      "pages": 5,
+      "controls_hidden": true,
+      "content_groups_intact": true,
+      "text_preserved": true
+    },
+    {
+      "file": "Long",
+      "pages": 1,
+      "controls_hidden": true,
+      "content_groups_intact": true,
+      "text_preserved": true
+    }
+  ]
+}

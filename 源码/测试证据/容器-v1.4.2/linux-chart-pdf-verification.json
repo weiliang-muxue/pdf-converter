@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": [
+    "图表-A4: all outer pie labels, titles, legends and footer text",
+    "图表-A4: original heading text colors",
+    "图表-A4: dual pies and leader lines",
+    "图表-A4: single pie and SVG line chart",
+    "图表-A4: SVG bars",
+    "图表-A4: complete Canvas bars and line",
+    "图表-A4: complete footer icons",
+    "图表-A4: chart fits wholly on the next sheet",
+    "图表-长页: all outer pie labels, titles, legends and footer text",
+    "图表-长页: original heading text colors",
+    "图表-长页: dual pies and leader lines",
+    "图表-长页: single pie and SVG line chart",
+    "图表-长页: SVG bars",
+    "图表-长页: complete Canvas bars and line",
+    "图表-长页: complete footer icons"
+  ]
+}

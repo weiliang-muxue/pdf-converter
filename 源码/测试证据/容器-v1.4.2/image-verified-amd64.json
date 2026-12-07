@@ -1,0 +1,8 @@
+{
+  "archive": "word-pdf-20261206162000-amd-1.4.2.tar.gz",
+  "architecture": "amd64",
+  "sha256": "1dc9c4b819a4622f5e67faea9e15c56713e75133f6168bce5f634a2100c3b41f",
+  "image_id": "1e9856a628caece54e46e77bb11d819d44d3f3677402e8b00050d58f902e75e7",
+  "rootfs_entries": 9516,
+  "verified": true
+}

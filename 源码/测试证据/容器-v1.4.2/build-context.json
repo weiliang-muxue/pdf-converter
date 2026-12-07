@@ -1,0 +1,8 @@
+{
+  "source_commit": "b21fc59feadb3e2d5bc70efc7c33de2697865fc7",
+  "source_code_changed": false,
+  "native_ci": "https://github.com/weiliang-muxue/pdf-converter/actions/runs/47629973449",
+  "linux_go": "1.27.4",
+  "windows_go": "1.20.14",
+  "build_metadata_note": "Native CI has an untracked base.tar.gz when compiling. Local build evidence is likewise untracked; application sources are unchanged."
+}

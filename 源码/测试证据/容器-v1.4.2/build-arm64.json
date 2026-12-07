@@ -1,0 +1,15 @@
+{
+  "architecture": "arm64",
+  "tag": "word-pdf-20261206162000-arm64-1.4.2:latest",
+  "image_id": "sha256:ed7b99c190fd8e1832621107f788f135c14c41e7f76f4bb24df367bedc835077",
+  "bytes": 477945661,
+  "sha256": "c5ad978356f2679dffd561f5a77f6beed939d9084af94c8ccb0b39f3a59031b8",
+  "archive": "word-pdf-20261206162000-arm64-1.4.2.tar.gz",
+  "runtime_sha256": "86390adcae34331da9c9f5c09696078e21b3d81f6c8055294028cf17bb9a92cf",
+  "html_runtime_sha256": "195e27bcc45c58ffbf46fe4577c09134d0826d78062dfa60223487877e8e4007",
+  "binary_sha256": "2cf03c590bdecc2e230dcde2e15ea22cd467c002b6b5a5ee859805a73a4edc01",
+  "diff_ids": [
+    "sha256:1b9bea79c67024cc12e44a95cba9f76cf176da662fc041be0412ba355745f3a2",
+    "sha256:a5373a68cc42a31d395cb1f5e8435538fa2ca7cedb67073d4cfd88316882706a"
+  ]
+}

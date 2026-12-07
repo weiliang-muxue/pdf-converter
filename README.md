@@ -2,6 +2,8 @@
 
 Windows x64 离线 EXE 和 Linux 服务器镜像共用网页、转换程序和版本配置。当前版本 **1.4.2**，服务器镜像提供 AMD64 和 ARM64。
 
+完整离线包见 [v1.4.2 发布附件](https://github.com/weiliang-muxue/pdf-converter/releases/tag/v1.4.2)，每份包均附 SHA-256 校验文件。[本地打包验收记录](源码/测试证据/容器-v1.4.2/local-validation.json)记录了 Windows 实测结果，以及两份镜像与原生 Linux CI 产物的散列比对。
+
 | 功能 | 用法 |
 | --- | --- |
 | HTML 转 PDF | 选择一份或多份 HTML/HTM，或包含相对路径资源的 ZIP、RAR、7Z。自动绘制图表并按 A4 分页，可下载或打印。 |
