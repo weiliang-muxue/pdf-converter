@@ -14,7 +14,7 @@ Windows x64 离线 EXE 和 Linux 服务器镜像共用网页、转换程序和�
 
 ### Windows
 
-完整解压 `PDF工具-Windows-x64-v1.4.2.zip`，双击 `HTML转PDF.exe`。网页在本机回环地址打开，文件由本机处理。关闭最后一个工具标签页约 5 秒后程序退出。HTML 渲染使用电脑上已安装的 Google Chrome 或 Microsoft Edge。
+完整解压 `PDF工具-Windows-x64-v1.4.2.zip`（GitHub 附件名为 `pdf-tool-windows-x64-v1.4.2.zip`，内容相同），双击 `HTML转PDF.exe`。网页在本机回环地址打开，文件由本机处理。关闭最后一个工具标签页约 5 秒后程序退出。HTML 渲染使用电脑上已安装的 Google Chrome 或 Microsoft Edge。
 
 ### 服务器
 

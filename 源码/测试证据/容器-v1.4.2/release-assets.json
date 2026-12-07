@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "public": true,
+  "latest": true,
+  "release": "https://github.com/weiliang-muxue/pdf-converter/releases/tag/v1.4.2",
+  "source_tag_commit": "b21fc59feadb3e2d5bc70efc7c33de2697865fc7",
+  "assets": [
+    {
+      "name": "pdf-tool-windows-x64-v1.4.2.zip",
+      "bytes": 511763885,
+      "sha256": "64db3ba98caf14ec22e39242f3cbc3dd8154c512ccbc1cd2f6db965b90ea7c7d",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/releases/download/v1.4.2/pdf-tool-windows-x64-v1.4.2.zip"
+    },
+    {
+      "name": "pdf-tool-windows-x64-v1.4.2.zip.sha256",
+      "bytes": 98,
+      "sha256": "cda71cea438e5bc450fa69e3c81238bc9a826b254beb657be9aa10905349eaac",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/releases/download/v1.4.2/pdf-tool-windows-x64-v1.4.2.zip.sha256"
+    },
+    {
+      "name": "word-pdf-20261206162000-amd-1.4.2.tar.gz",
+      "bytes": 482831724,
+      "sha256": "1dc9c4b819a4622f5e67faea9e15c56713e75133f6168bce5f634a2100c3b41f",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/releases/download/v1.4.2/word-pdf-20261206162000-amd-1.4.2.tar.gz"
+    },
+    {
+      "name": "word-pdf-20261206162000-amd-1.4.2.tar.gz.sha256",
+      "bytes": 108,
+      "sha256": "2cc20b60b90272490aa5d0718e33495900382a34c5a526a2cb97de590048c7f9",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/releases/download/v1.4.2/word-pdf-20261206162000-amd-1.4.2.tar.gz.sha256"
+    },
+    {
+      "name": "word-pdf-20261206162000-arm64-1.4.2.tar.gz",
+      "bytes": 477945661,
+      "sha256": "c5ad978356f2679dffd561f5a77f6beed939d9084af94c8ccb0b39f3a59031b8",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/releases/download/v1.4.2/word-pdf-20261206162000-arm64-1.4.2.tar.gz"
+    },
+    {
+      "name": "word-pdf-20261206162000-arm64-1.4.2.tar.gz.sha256",
+      "bytes": 110,
+      "sha256": "79a58eced51beb8e2ad1150ddec8921ed45c4bf878388efc55228d52a277821b",
+      "url": "https://github.com/weiliang-muxue/pdf-converter/releases/download/v1.4.2/word-pdf-20261206162000-arm64-1.4.2.tar.gz.sha256"
+    }
+  ],
+  "checksum_files_publicly_downloaded_and_checked": 3
+}
